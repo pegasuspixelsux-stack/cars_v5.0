@@ -93,7 +93,7 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: { duration: 0.24, ease: DRAWER_EASE } }}
-        transition={{ type: "spring", bounce: 0, duration: 0.42 }}
+        transition={{ type: "spring", stiffness: 400, damping: 32 }}
         drag="y"
         dragListener={false}
         dragControls={dragControls}

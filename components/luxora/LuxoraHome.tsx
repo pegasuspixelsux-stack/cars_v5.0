@@ -30,7 +30,7 @@ import { AccountCard } from "./AccountCard";
 import { SITE_LINKS } from "./MenuDrawer";
 import Link from "next/link";
 import { useInventory } from "@/lib/useInventory";
-import { isListed } from "@/lib/inventory";
+import { isListed, type Vehicle } from "@/lib/inventory";
 import { DEFAULT_LOCATION, useLocations } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
 
@@ -41,7 +41,7 @@ const NOTIFICATIONS = [
   { id: 2, title: "Recién llegado a Argentina", body: "Un Range Rover Autobiography 2025 ya está a la venta en nuestro showroom de Buenos Aires.", time: "1 d" },
 ];
 
-export function LuxoraHome() {
+export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } = {}) {
   const [tab, setTab] = useState<Tab>("home");
   const [category, setCategory] = useState<CategoryFilter>(ALL_CARS);
   const [expandedFor, setExpandedFor] = useState<CategoryFilter | null>(null);
@@ -50,7 +50,7 @@ export function LuxoraHome() {
   const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
   const { locations } = useLocations();
   const [sheet, setSheet] = useState<OpenSheet>(null);
-  const { vehicles } = useInventory();
+  const { vehicles } = useInventory(initialVehicles);
   // Sold cars stay in the dashboard but are not listed on the storefront.
   const forSale = useMemo(() => mixByCategory(vehicles.filter(isListed)), [vehicles]);
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
@@ -120,7 +120,7 @@ export function LuxoraHome() {
                     </p>
                     <h1
                       id="hero-title"
-                      className="mt-1.5 text-[28px] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink sm:text-[34px] lg:text-[40px]"
+                      className="t-h1-page mt-1.5"
                     >
                       Tu próximo auto
                     </h1>
@@ -146,7 +146,7 @@ export function LuxoraHome() {
 
                   <section id="catalog" aria-labelledby="results-title" className="mt-1 scroll-mt-2 sm:mt-6 sm:scroll-mt-4 lg:scroll-mt-24">
                     <div className="mb-2 flex items-baseline justify-between sm:mb-4">
-                      <h2 id="results-title" className="text-[18px] font-semibold tracking-[-0.015em] text-ink sm:text-[22px]">
+                      <h2 id="results-title" className="t-h2">
                         {category === ALL_CARS ? "Autos cerca tuyo" : `${category} cerca tuyo`}
                       </h2>
                       <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums sm:text-[14px]">
@@ -277,7 +277,7 @@ function scrollToResults() {
 function ProfileTab() {
   return (
     <section aria-labelledby="profile-title" className="mt-2 sm:mt-8">
-      <h1 id="profile-title" className="text-[28px] font-extrabold tracking-[-0.025em] sm:text-[34px]">Perfil</h1>
+      <h1 id="profile-title" className="t-h1-page">Perfil</h1>
       <p className="mt-1 text-[14.5px] text-muted">Tu cuenta y accesos rápidos.</p>
       <div className="mt-2 max-w-[560px] sm:mt-5">
         <AccountCard />
@@ -309,7 +309,7 @@ function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home" | "appointme
       <span className="grid size-14 place-items-center rounded-full bg-surface text-ink">
         <Icon size={24} strokeWidth={2} aria-hidden />
       </span>
-      <h1 id="tab-title" className="mt-4 text-[22px] font-bold tracking-[-0.025em] text-ink">
+      <h1 id="tab-title" className="t-h1-page mt-4">
         {label}
       </h1>
       <p className="mt-1 max-w-[260px] text-[14.5px] leading-snug text-muted">

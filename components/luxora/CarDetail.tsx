@@ -10,12 +10,13 @@ import { formatMileage, formatPrice, isListed, vehicleTitle, VEHICLE_STATUS_LABE
 import { useInventory } from "@/lib/useInventory";
 import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
 import { VehicleCard } from "./VehicleCard";
+import { Breadcrumb } from "./PageShell";
 import { BurgerMenu } from "./MenuDrawer";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? "";
 
-export function CarDetail({ id }: { id: string }) {
-  const { vehicles, loading } = useInventory();
+export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles?: Vehicle[] }) {
+  const { vehicles, loading } = useInventory(initialVehicles);
   const [mode, setMode] = useState<VisitMode | null>(null);
   // Unpublished cars behave as unlisted on the storefront.
   const car = vehicles.find((v) => v.id === id && v.published !== false);
@@ -25,9 +26,9 @@ export function CarDetail({ id }: { id: string }) {
     return (
       <Shell>
         <div className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
-          <h1 className="text-[22px] font-bold tracking-[-0.025em]">Este auto ya no está publicado</h1>
+          <h1 className="t-h1-detail">Este auto ya no está publicado</h1>
           <p className="mt-1 text-[14.5px] text-muted">Puede que ya se haya vendido. Mirá nuestros otros autos a la venta.</p>
-          <Link href="/" className="press mt-5 flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
+          <Link href="/cars" className="press mt-5 flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
             Ver autos
           </Link>
         </div>
@@ -41,19 +42,36 @@ export function CarDetail({ id }: { id: string }) {
   return (
     <MotionConfig reducedMotion="user">
       <Shell>
-        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
-          <div className="min-w-0">
+        <Breadcrumb items={[{ name: "Inicio", href: "/" }, { name: "Catálogo", href: "/cars" }, { name: `${car.year} ${vehicleTitle(car)}` }]} />
+
+        {/*
+          One sale header (single <h1>): below the gallery on phones/tablets,
+          moved into the sticky sidebar card on desktop via CSS grid placement.
+        */}
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-x-10">
+          <div className="min-w-0 lg:col-start-1 lg:row-start-1">
             <Gallery car={car} />
+          </div>
 
-            {/* Mobile/tablet sale header */}
-            <div className="mt-2 sm:mt-5 lg:hidden">
+          <div className="mt-2 sm:mt-5 lg:col-start-2 lg:row-span-2 lg:row-start-1 lg:mt-0">
+            <div className="lg:sticky lg:top-24 lg:rounded-[24px] lg:border lg:border-black/[0.06] lg:bg-white lg:p-6 lg:shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)]">
               <SaleHeader car={car} />
+              <div className="mt-6 hidden flex-col gap-2.5 lg:flex">
+                <Actions car={car} sold={sold} onOpen={setMode} />
+              </div>
+              <ul className="mt-6 hidden flex-col gap-2.5 border-t border-black/[0.06] pt-5 text-[13.5px] text-muted lg:flex">
+                <li className="flex items-center gap-2"><ShieldCheck size={16} aria-hidden className="text-accent" /> Inspección de 150 puntos e historial verificado</li>
+                <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden className="text-accent" /> Showroom abierto de lunes a sábado, 10:00–19:00</li>
+                <li className="flex items-center gap-2"><MapPin size={16} aria-hidden className="text-accent" /> {car.location}</li>
+              </ul>
             </div>
+          </div>
 
+          <div className="min-w-0 lg:col-start-1 lg:row-start-2">
             <Specs car={car} />
 
             <section aria-labelledby="about-title" className="mt-4 sm:mt-8">
-              <h2 id="about-title" className="text-[18px] font-semibold tracking-[-0.015em]">Sobre este auto</h2>
+              <h2 id="about-title" className="t-h2">Sobre este auto</h2>
               <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">
                 Este {vehicleTitle(car)} {car.trim} {car.year} tiene {formatMileage(car.mileage)} y pasó nuestra inspección de 150
                 puntos. Color exterior {car.exteriorColor}, interior {car.interiorColor}. Visitá nuestro showroom en {car.location} para
@@ -63,8 +81,8 @@ export function CarDetail({ id }: { id: string }) {
 
             {similar.length > 0 && (
               <section aria-labelledby="similar-title" className="mt-4 sm:mt-10">
-                <h2 id="similar-title" className="text-[18px] font-semibold tracking-[-0.015em]">También te puede interesar</h2>
-                <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-2 sm:mt-4 sm:gap-y-5 sm:grid-cols-4 sm:gap-x-6 lg:gap-x-8">
+                <h2 id="similar-title" className="t-h2">También te puede interesar</h2>
+                <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-2 sm:mt-4 sm:gap-x-6 sm:gap-y-5 lg:gap-x-8">
                   {similar.map((v) => (
                     <li key={v.id} className="min-w-0">
                       <VehicleCard car={v} />
@@ -74,21 +92,6 @@ export function CarDetail({ id }: { id: string }) {
               </section>
             )}
           </div>
-
-          {/* Desktop sidebar card */}
-          <aside className="hidden lg:block">
-            <div className="sticky top-24 rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)]">
-              <SaleHeader car={car} />
-              <div className="mt-6 flex flex-col gap-2.5">
-                <Actions car={car} sold={sold} onOpen={setMode} />
-              </div>
-              <ul className="mt-6 flex flex-col gap-2.5 border-t border-black/[0.06] pt-5 text-[13.5px] text-muted">
-                <li className="flex items-center gap-2"><ShieldCheck size={16} aria-hidden className="text-accent" /> Inspección de 150 puntos e historial verificado</li>
-                <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden className="text-accent" /> Showroom abierto de lunes a sábado, 10:00–19:00</li>
-                <li className="flex items-center gap-2"><MapPin size={16} aria-hidden className="text-accent" /> {car.location}</li>
-              </ul>
-            </div>
-          </aside>
         </div>
 
         {/* Mobile sticky action bar */}
@@ -120,11 +123,11 @@ function Shell({ children }: { children: React.ReactNode }) {
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/85 backdrop-blur-[12px]">
         <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-2 sm:px-6 lg:px-8">
-          <Link href="/" className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
+          <Link href="/cars" className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
             <ArrowLeft size={18} aria-hidden /> Autos a la venta
           </Link>
           <div className="flex items-center gap-1">
-            <Link href="/" className="hidden h-11 items-center px-2 text-[17px] font-extrabold tracking-[0.08em] sm:flex">LUXORA</Link>
+            <Link href="/" aria-label="LUXORA, inicio" className="hidden h-11 items-center px-2 text-[17px] font-extrabold tracking-[0.08em] sm:flex">LUXORA</Link>
             <BurgerMenu />
           </div>
         </div>
@@ -132,6 +135,11 @@ function Shell({ children }: { children: React.ReactNode }) {
       <main className="mx-auto max-w-[1200px] px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+120px)] sm:px-6 sm:pt-6 lg:px-8 lg:pb-16">{children}</main>
     </div>
   );
+}
+
+/** Trim, unless the model name already includes it (e.g. "911 GT3" + "GT3"). */
+function displayTrim(car: Vehicle) {
+  return car.trim && !car.model.toLowerCase().includes(car.trim.toLowerCase()) ? car.trim : "";
 }
 
 function SaleHeader({ car }: { car: Vehicle }) {
@@ -150,11 +158,14 @@ function SaleHeader({ car }: { car: Vehicle }) {
           </span>
         )}
       </div>
-      <p className="mt-2 text-[13.5px] font-medium text-muted tabular-nums sm:mt-3">
-        {car.year} · {car.make}
-      </p>
-      <h1 className="mt-0.5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.025em] sm:text-[32px]">
-        {car.model} <span className="font-semibold text-muted">{car.trim}</span>
+      {/* h1 = "{Year} {Make} {Model} {Trim}" (trim omitted when the model already contains it) */}
+      <h1 className="t-h1-detail mt-2 sm:mt-3">
+        <span className="block text-[13.5px] font-medium tracking-normal text-muted tabular-nums">
+          {car.year} · {car.make}
+        </span>
+        <span className="sr-only"> </span>
+        {car.model}
+        {displayTrim(car) && <span className="font-semibold text-muted"> {displayTrim(car)}</span>}
       </h1>
       <p className="mt-2 text-[30px] leading-none font-bold sm:mt-3 tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</p>
       <p className="mt-1.5 text-[13px] text-muted">Precio de venta · sin impuestos ni empadronamiento</p>
@@ -210,7 +221,7 @@ function Specs({ car }: { car: Vehicle }) {
   ];
   return (
     <section aria-labelledby="specs-title" className="mt-4 sm:mt-8">
-      <h2 id="specs-title" className="text-[18px] font-semibold tracking-[-0.015em]">Ficha técnica</h2>
+      <h2 id="specs-title" className="t-h2">Ficha técnica</h2>
       <dl className="mt-2 grid grid-cols-2 sm:mt-3 overflow-hidden rounded-[18px] border border-black/[0.06] sm:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label} className="-mt-px -ml-px border-t border-l border-black/[0.06] px-4 py-3">
@@ -229,7 +240,8 @@ function Gallery({ car }: { car: Vehicle }) {
   const images = car.images.length ? car.images : [""];
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  const title = `${car.year} ${vehicleTitle(car)}`;
+  // Descriptive, keyword-accurate alt text (e.g. "2025 Porsche 911 GT3 a la venta en Argentina").
+  const title = `${car.year} ${vehicleTitle(car)}${displayTrim(car) ? ` ${displayTrim(car)}` : ""} a la venta en ${car.location}`;
 
   function go(i: number) {
     const el = scroller.current;
@@ -252,7 +264,7 @@ function Gallery({ car }: { car: Vehicle }) {
                 <Image src={src} alt={i === 0 ? title : `${title} — foto ${i + 1}`} fill preload={i === 0} sizes="(max-width: 1023px) 100vw, 780px" className="object-cover" />
               ) : src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={`${title} — foto ${i + 1}`} className="size-full object-cover" />
+                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={`${title} — foto ${i + 1}`} width={1600} height={1000} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} className="size-full object-cover" />
               ) : null}
             </div>
           ))}

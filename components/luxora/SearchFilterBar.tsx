@@ -79,7 +79,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
               initial={{ opacity: 0, scale: 0.6 }}
               animate={{ opacity: 1, scale: 1 }}
               exit={{ opacity: 0, scale: 0.6 }}
-              transition={{ type: "spring", bounce: 0.2, duration: 0.3 }}
+              transition={{ type: "spring", stiffness: 400, damping: 32 }}
             >
               {activeFilters}
             </motion.span>

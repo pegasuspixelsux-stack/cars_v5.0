@@ -14,7 +14,7 @@ type Props = {
   };
 };
 
-const ITEM_SPRING = { type: "spring", bounce: 0, duration: 0.35 } as const;
+const ITEM_SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export function VehicleGrid({ cars, emptyState }: Props) {
   if (cars.length === 0) {
@@ -42,7 +42,7 @@ export function VehicleGrid({ cars, emptyState }: Props) {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-2 gap-y-2 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-9">
+    <ul className="grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-9 xl:grid-cols-4">
       <AnimatePresence mode="popLayout" initial={false}>
         {cars.map((car, i) => (
           <motion.li
@@ -54,7 +54,8 @@ export function VehicleGrid({ cars, emptyState }: Props) {
             transition={ITEM_SPRING}
             className="min-w-0"
           >
-            <VehicleCard car={car} eager={i < 4} />
+            {/* Only the first row is above the fold on phones: prioritise 2 images (LCP), lazy-load the rest. */}
+            <VehicleCard car={car} eager={i < 2} />
           </motion.li>
         ))}
       </AnimatePresence>

@@ -20,6 +20,7 @@ export function Overview() {
   return (
     <div className="flex flex-col gap-4">
       {/* A — KPIs */}
+      <h2 className="sr-only">Indicadores</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
         <Kpi loading={loading} label="Autos en stock" value={m.total} unit="vehículos" icon={Car} tint="ink" context={`+${m.addedThisWeek} esta semana`} />
         <Kpi loading={loading} label="Disponibles para la venta" value={m.forSale} unit="autos" icon={CircleCheck} tint="blue" context={`${m.reserved} reservados · ${formatPct(m.forSalePct)} del stock`} />
@@ -106,7 +107,7 @@ function Kpi({
   return (
     <Card className="p-5">
       <div className="flex items-start justify-between gap-3">
-        <h2 className="text-[13.5px] font-medium text-muted">{label}</h2>
+        <h3 className="text-[13.5px] font-medium text-muted">{label}</h3>
         <span className={`grid size-10 shrink-0 place-items-center rounded-[12px] ${TINTS[tint]}`}>
           <Icon size={19} strokeWidth={2.1} aria-hidden />
         </span>
@@ -157,7 +158,7 @@ function StateCard({ icon: Icon, title, children }: { icon: LucideIcon; title: s
       <span className="grid size-12 place-items-center rounded-full bg-surface text-ink">
         <Icon size={22} aria-hidden />
       </span>
-      <h2 className="mt-4 text-[18px] font-semibold tracking-[-0.015em]">{title}</h2>
+      <h2 className="t-h2 mt-4">{title}</h2>
       {children}
     </Card>
   );

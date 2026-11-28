@@ -8,7 +8,7 @@ import { useEffect, useId, useRef, useState } from "react";
 import { AccountCard } from "./AccountCard";
 
 export const SITE_LINKS: { href: string; label: string; description: string; icon: LucideIcon }[] = [
-  { href: "/#catalog", label: "Catálogo", description: "Todos los autos a la venta", icon: Car },
+  { href: "/cars", label: "Catálogo", description: "Todos los autos a la venta", icon: Car },
   { href: "/financing", label: "Financiación", description: "Calculá tu cuota y entregá tu auto", icon: Landmark },
   { href: "/about", label: "Sobre nosotros", description: "Showrooms, inspecciones y publicaciones", icon: Info },
   { href: "/contact", label: "Contacto", description: "Showrooms, WhatsApp y visitas", icon: MessageCircle },
@@ -115,7 +115,7 @@ function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: Re
         <nav aria-label="Menú del sitio" className="flex-1 overflow-y-auto px-3 pt-2">
           <ul className="flex flex-col gap-1">
             {SITE_LINKS.map(({ href, label, description, icon: Icon }, i) => {
-              const active = href !== "/#catalog" && pathname === href;
+              const active = pathname === href;
               return (
                 <motion.li
                   key={href}

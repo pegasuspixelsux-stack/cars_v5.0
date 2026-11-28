@@ -175,7 +175,7 @@ function AuthCard({ mode, onModeChange }: { mode: Mode; onModeChange: (m: Mode) 
               initial={{ opacity: 0, height: 0 }}
               animate={{ opacity: 1, height: "auto" }}
               exit={{ opacity: 0, height: 0, transition: { duration: 0.15 } }}
-              transition={{ type: "spring", bounce: 0, duration: 0.3 }}
+              transition={{ type: "spring", stiffness: 400, damping: 32 }}
               className="-m-1 overflow-hidden p-1"
             >
               <Field id={ids.name} label="Nombre completo" error={errors.name}>

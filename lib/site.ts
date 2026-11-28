@@ -1,0 +1,60 @@
+import type { Metadata } from "next";
+
+/** Public site settings used for metadata, canonical URLs, sitemap and JSON-LD. */
+export const SITE = {
+  name: "LUXORA",
+  /** Set NEXT_PUBLIC_SITE_URL to your production domain (no trailing slash). */
+  url: (process.env.NEXT_PUBLIC_SITE_URL || "https://cars-v5-0.vercel.app").replace(/\/+$/, ""),
+  locale: "es_UY",
+  description:
+    "Autos de lujo, deportivos y SUVs a la venta en Uruguay y Argentina. Inspección de 150 puntos, historial verificado y visitas al showroom.",
+  ogImage: "/cars/hero-explore.webp",
+  areaServed: ["Uruguay", "Argentina"],
+} as const;
+
+export const absoluteUrl = (path = "/") => `${SITE.url}${path.startsWith("/") ? path : `/${path}`}`;
+
+/**
+ * Page metadata with a self-referencing canonical, Open Graph and Twitter card.
+ * `title` is used as-is (aim for 50–60 chars), `description` 140–155 chars.
+ */
+export function pageMetadata({
+  title,
+  description,
+  path,
+  image = SITE.ogImage,
+  imageAlt,
+}: {
+  title: string;
+  description: string;
+  path: string;
+  image?: string;
+  imageAlt?: string;
+}): Metadata {
+  return {
+    title: { absolute: title },
+    description,
+    alternates: { canonical: path },
+    openGraph: {
+      type: "website",
+      siteName: SITE.name,
+      locale: SITE.locale,
+      url: path,
+      title,
+      description,
+      images: [{ url: image, alt: imageAlt ?? title }],
+    },
+    twitter: { card: "summary_large_image", title, description, images: [image] },
+  };
+}
+
+/** Escape `<` so JSON-LD can't break out of the script tag (per Next.js docs). */
+export const jsonLd = (data: unknown) => ({ __html: JSON.stringify(data).replace(/</g, "\\u003c") });
+
+export function breadcrumbLd(items: { name: string; path: string }[]) {
+  return {
+    "@context": "https://schema.org",
+    "@type": "BreadcrumbList",
+    itemListElement: items.map((it, i) => ({ "@type": "ListItem", position: i + 1, name: it.name, item: absoluteUrl(it.path) })),
+  };
+}

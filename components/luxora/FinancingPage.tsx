@@ -37,6 +37,7 @@ export function FinancingPage() {
 
   return (
     <PageShell
+      breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Financiación" }]}
       eyebrow="Financiación"
       title="Tu próximo auto, en cuotas"
       intro="Calculá una cuota estimada, entregá tu auto actual como parte de pago y coordiná la financiación con nuestro equipo en el showroom."
@@ -44,7 +45,7 @@ export function FinancingPage() {
       <div className="grid gap-2 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         {/* Estimator */}
         <Panel className="p-5 sm:p-7">
-          <h2 className="text-[18px] font-semibold tracking-[-0.015em]">Calculadora de cuotas</h2>
+          <h2 className="t-h2">Calculadora de cuotas</h2>
           <div className="mt-5 grid gap-5 sm:grid-cols-2">
             <label htmlFor={ids.price} className="flex flex-col gap-1.5 text-[13.5px] font-semibold">
               Precio del auto (US$)
@@ -133,7 +134,7 @@ export function FinancingPage() {
       </div>
 
       <section aria-labelledby="how-title" className="mt-4 sm:mt-12">
-        <h2 id="how-title" className="text-[22px] font-bold tracking-[-0.02em]">Cómo funciona</h2>
+        <h2 id="how-title" className="t-h2">Cómo funciona</h2>
         <ol className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-8">
           {[
             { icon: CarFront, title: "Elegí tu auto", body: "Encontrá el auto en el catálogo y agendá una visita para verlo y probarlo." },
@@ -147,7 +148,7 @@ export function FinancingPage() {
                   <Icon size={19} aria-hidden />
                 </span>
                 <p className="mt-4 text-[12px] font-semibold text-muted tabular-nums">Paso {i + 1}</p>
-                <h3 className="mt-0.5 text-[16px] font-semibold tracking-[-0.01em]">{title}</h3>
+                <h3 className="t-h3 mt-0.5">{title}</h3>
                 <p className="mt-1 text-[14px] leading-relaxed text-muted">{body}</p>
               </Panel>
             </li>

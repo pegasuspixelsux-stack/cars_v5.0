@@ -9,7 +9,7 @@ type Props = {
   onChange: (c: CategoryFilter) => void;
 };
 
-const INDICATOR_SPRING = { type: "spring", bounce: 0.12, duration: 0.38 } as const;
+const INDICATOR_SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export function CategoryChips({ value, onChange }: Props) {
   const refs = useRef(new Map<CategoryFilter, HTMLButtonElement>());

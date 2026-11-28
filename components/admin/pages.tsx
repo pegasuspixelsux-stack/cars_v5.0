@@ -36,7 +36,7 @@ export function InventoryPage() {
     <>
       <Card className="min-w-0 pb-2">
         <div className="flex flex-col gap-3 px-5 pt-4 pb-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-[16px] font-semibold tracking-[-0.015em]">
+          <h2 className="t-h2">
             Autos a la venta <span className="text-muted tabular-nums">· {shown.length}</span>
           </h2>
           <div className="flex items-center gap-2">
@@ -132,8 +132,8 @@ export function AppointmentsPage() {
   }
 
   return (
-    <div className="grid gap-4">
-      <Card className="pb-2">
+    <div className="grid grid-cols-1 gap-4">
+      <Card className="min-w-0 pb-2">
         <CardHeader id="upcoming" title={`Próximas visitas al showroom · ${upcoming.length}`} />
         {upcoming.length === 0 ? (
           <p className="px-5 pb-6 text-[14px] text-muted">No hay visitas agendadas. Las visitas que se agendan en el sitio aparecen acá.</p>
@@ -159,7 +159,7 @@ export function AppointmentsPage() {
         )}
       </Card>
 
-      <Card className="pb-2">
+      <Card className="min-w-0 pb-2">
         <CardHeader id="past" title="Visitas recientes" />
         <ul>
           {past.map((l) => (
@@ -182,12 +182,14 @@ function startOfDay(d: Date) {
 function VisitRow({ lead: l, children }: { lead: Lead; children: React.ReactNode }) {
   const slot = TIME_SLOTS.find((t) => t.id === l.appointmentSlot);
   return (
-    <li className="flex items-center gap-3 border-t border-black/[0.05] px-5 py-3">
-      <span className="grid w-16 shrink-0 text-center">
+    <li className="flex items-center gap-3 border-t border-black/[0.05] px-4 py-3 sm:px-5">
+      <span className="grid w-14 shrink-0 text-center sm:w-16">
         <span className="text-[13px] font-semibold text-[#6D28D9]">{slot?.label ?? "—"}</span>
         <span className="text-[11.5px] text-muted tabular-nums">{slot?.range.split(" ")[0] ?? ""}</span>
       </span>
-      <VehicleThumb src={l.vehicleImage} size={52} />
+      <span className="hidden sm:block">
+        <VehicleThumb src={l.vehicleImage} size={52} />
+      </span>
       <div className="min-w-0 flex-1">
         <p className="truncate text-[14px] font-semibold">{l.customerName}</p>
         <p className="truncate text-[12.5px] text-muted">

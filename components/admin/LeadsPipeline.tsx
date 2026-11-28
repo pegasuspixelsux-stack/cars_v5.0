@@ -70,7 +70,7 @@ export function LeadsPipeline() {
         </div>
 
         <div className="flex items-center gap-2">
-          <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-[12px] border border-black/[0.06] bg-white focus-within:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] sm:w-64 sm:flex-none">
+          <label className="relative flex h-[46px] min-w-0 flex-1 items-center rounded-[12px] border border-black/[0.06] bg-white focus-within:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] sm:w-64 sm:flex-none">
             <Search size={16} aria-hidden className="pointer-events-none absolute left-3 text-muted" />
             <input
               type="search"
@@ -117,6 +117,7 @@ function Board({ leads, now, onOpen, onAdvance }: { leads: Lead[]; now: Date; on
   return (
     <LayoutGroup>
       <div className="-mx-4 overflow-x-auto px-4 pb-2 sm:-mx-6 sm:px-6 lg:-mx-8 lg:px-8">
+        <h2 className="sr-only">Tablero por etapa</h2>
         <ol className="grid auto-cols-[minmax(272px,1fr)] grid-flow-col gap-3" aria-label="Embudo de ventas">
           {PIPELINE_COLUMNS.map((col) => {
             const items = leads.filter((l) => col.stages.includes(l.stage));
@@ -124,9 +125,9 @@ function Board({ leads, now, onOpen, onAdvance }: { leads: Lead[]; now: Date; on
               <li key={col.step} className="flex min-w-0 flex-col rounded-[18px] bg-black/[0.03] p-2">
                 <div className="flex h-11 items-center gap-2 px-2">
                   <span aria-hidden className="size-2 rounded-full" style={{ background: col.color }} />
-                  <h2 className="text-[13.5px] font-semibold text-ink">
+                  <h3 className="text-[13.5px] font-semibold text-ink">
                     <span className="text-muted tabular-nums">{col.step}.</span> {col.label}
-                  </h2>
+                  </h3>
                   <span className="ml-auto rounded-full bg-white px-2 py-0.5 text-[12px] font-semibold text-muted tabular-nums">{items.length}</span>
                 </div>
                 <ul className="flex max-h-[calc(100dvh-260px)] min-h-24 flex-col gap-2 overflow-y-auto p-0.5">
@@ -160,7 +161,7 @@ function LeadCard({ lead: l, now, onOpen, onAdvance }: { lead: Lead; now: Date; 
   const next = nextStage(l.stage);
   return (
     <div className="rounded-[14px] border border-black/[0.06] bg-white p-3 shadow-[0_1px_2px_rgba(0,0,0,0.04)]">
-      <button type="button" onClick={onOpen} className="press block w-full rounded-[10px] text-left" aria-label={`Abrir consulta de ${l.customerName}`}>
+      <button type="button" onClick={onOpen} className="press block min-h-11 w-full rounded-[10px] text-left" aria-label={`Abrir consulta de ${l.customerName}`}>
         <div className="flex items-start justify-between gap-2">
           <p className="truncate text-[14px] font-semibold text-ink">{l.customerName}</p>
           <span className="shrink-0 text-[12px] text-muted tabular-nums">{formatRelative(l.createdAt, now)}</span>
@@ -201,7 +202,7 @@ function LeadCard({ lead: l, now, onOpen, onAdvance }: { lead: Lead; now: Date; 
 function ListView({ leads, now, onOpen, onStage }: { leads: Lead[]; now: Date; onOpen: (id: string) => void; onStage: (id: string, s: LeadStage) => void }) {
   return (
     <Card className="min-w-0 pb-2">
-      <div className="overflow-x-auto">
+      <div className="relative overflow-x-auto">
         <table className="w-full min-w-[760px] border-collapse">
           <caption className="sr-only">Consultas</caption>
           <thead>

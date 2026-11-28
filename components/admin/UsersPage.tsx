@@ -35,6 +35,7 @@ export function UsersPage() {
   return (
     <div className="flex flex-col gap-4">
       {/* Summary */}
+      <h2 className="sr-only">Resumen del equipo</h2>
       <div className="grid grid-cols-1 gap-4 sm:grid-cols-3">
         <Stat label="Integrantes del equipo" value={users.length} loading={loading} />
         <Stat label="Activos" value={active} tint="text-[#2563EB]" loading={loading} />
@@ -42,10 +43,10 @@ export function UsersPage() {
       </div>
 
       <Card className="min-w-0 pb-2">
-        <div className="flex flex-col gap-3 px-5 pt-4 pb-2 sm:flex-row sm:items-center sm:justify-between">
-          <h2 className="text-[16px] font-semibold tracking-[-0.015em]">Todos los usuarios</h2>
-          <div className="flex items-center gap-2">
-            <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-[12px] bg-surface focus-within:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] sm:w-64 sm:flex-none">
+        <div className="flex flex-col gap-3 px-5 pt-4 pb-2 xl:flex-row xl:items-center xl:justify-between">
+          <h2 className="t-h2">Todos los usuarios</h2>
+          <div className="flex min-w-0 items-center gap-2">
+            <label className="relative flex h-11 min-w-0 flex-1 items-center rounded-[12px] bg-surface focus-within:shadow-[0_0_0_2px_rgba(0,122,255,0.45)] xl:w-64 xl:flex-none">
               <Search size={16} aria-hidden className="pointer-events-none absolute left-3 text-muted" />
               <input
                 type="search"
@@ -67,7 +68,7 @@ export function UsersPage() {
           </div>
         </div>
 
-        <div className="overflow-x-auto">
+        <div className="relative overflow-x-auto">
           <table className="w-full min-w-[620px] border-collapse">
             <caption className="sr-only">Equipo del concesionario</caption>
             <thead>
@@ -147,7 +148,7 @@ function UserRow({ user: u, now }: { user: TeamUser; now: Date }) {
 function Stat({ label, value, tint = "text-ink", loading }: { label: string; value: number; tint?: string; loading: boolean }) {
   return (
     <Card className="px-5 py-4">
-      <h2 className="text-[13.5px] font-medium text-muted">{label}</h2>
+      <h3 className="text-[13.5px] font-medium text-muted">{label}</h3>
       {loading ? (
         <Skeleton className="mt-2 h-8 w-12" />
       ) : (

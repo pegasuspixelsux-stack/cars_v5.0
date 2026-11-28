@@ -34,7 +34,7 @@ export function VehiclesTable({
   };
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[540px] border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>
@@ -141,7 +141,7 @@ export function LeadsTable({
   onStageChange: (id: string, s: LeadStage) => void;
 }) {
   return (
-    <div className="overflow-x-auto">
+    <div className="relative overflow-x-auto">
       <table className="w-full min-w-[500px] border-collapse">
         <caption className="sr-only">{caption}</caption>
         <thead>

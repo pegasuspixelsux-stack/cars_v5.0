@@ -90,7 +90,7 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
                     layoutId="year-segment"
                     aria-hidden
                     className="absolute inset-0 rounded-[10px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]"
-                    transition={{ type: "spring", bounce: 0.1, duration: 0.32 }}
+                    transition={{ type: "spring", stiffness: 400, damping: 32 }}
                   />
                 )}
                 <span className="relative">{opt.label}</span>

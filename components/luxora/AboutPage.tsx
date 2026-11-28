@@ -15,6 +15,7 @@ export function AboutPage() {
 
   return (
     <PageShell
+      breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Sobre nosotros" }]}
       eyebrow="Sobre nosotros"
       title="Autos de lujo, comprados con confianza"
       intro="LUXORA reúne autos de lujo, deportivos y SUVs a la venta en una red de showrooms en Uruguay y Argentina. Cada auto se inspecciona antes de publicarse, para que puedas elegir con tranquilidad."
@@ -34,7 +35,7 @@ export function AboutPage() {
       </dl>
 
       <section aria-labelledby="values-title" className="mt-4 sm:mt-12">
-        <h2 id="values-title" className="text-[22px] font-bold tracking-[-0.02em]">Cómo trabajamos</h2>
+        <h2 id="values-title" className="t-h2">Cómo trabajamos</h2>
         <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:gap-8">
           {[
             { icon: ClipboardCheck, title: "Inspección de 150 puntos", body: "Motor, transmisión, frenos, carrocería, interior y electrónica: revisamos cada auto antes de publicarlo." },
@@ -48,7 +49,7 @@ export function AboutPage() {
                   <Icon size={20} aria-hidden />
                 </span>
                 <div>
-                  <h3 className="text-[16.5px] font-semibold tracking-[-0.01em]">{title}</h3>
+                  <h3 className="t-h3">{title}</h3>
                   <p className="mt-1 text-[14.5px] leading-relaxed text-muted">{body}</p>
                 </div>
               </Panel>
@@ -58,7 +59,7 @@ export function AboutPage() {
       </section>
 
       <section aria-labelledby="network-title" className="mt-4 sm:mt-12">
-        <h2 id="network-title" className="text-[22px] font-bold tracking-[-0.02em]">Nuestros showrooms</h2>
+        <h2 id="network-title" className="t-h2">Nuestros showrooms</h2>
         <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
           {locations.map((l) => {
             const count = vehicles.filter((v) => v.location === l.name && isListed(v)).length;
@@ -69,7 +70,7 @@ export function AboutPage() {
                     <MapPin size={20} aria-hidden />
                   </span>
                   <div className="min-w-0 flex-1">
-                    <p className="text-[17px] font-bold tracking-[-0.02em]">{l.name}</p>
+                    <h3 className="t-h3">{l.name}</h3>
                     <p className="text-[13.5px] text-muted tabular-nums">
                       {l.city ? `${l.city} · ` : ""}
                       {count} {count === 1 ? "auto" : "autos"} a la venta
@@ -84,7 +85,7 @@ export function AboutPage() {
       </section>
 
       <div className="mt-4 flex flex-col gap-2 sm:mt-12 sm:flex-row sm:gap-3">
-        <Link href="/#catalog" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
+        <Link href="/cars" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
           Ver el catálogo <ArrowRight size={16} aria-hidden />
         </Link>
         <Link href="/contact" className="press flex h-12 items-center justify-center rounded-full bg-surface px-6 text-[15px] font-semibold text-ink">

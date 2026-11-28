@@ -20,7 +20,7 @@ export function LocationsPage() {
     <div className="flex flex-col gap-4">
       <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <h2 className="text-[16px] font-semibold tracking-[-0.015em]">
+          <h2 className="t-h2">
             Showrooms <span className="text-muted tabular-nums">· {locations.length}</span>
           </h2>
           <p className="text-[13.5px] text-muted">Aparecen en el selector de ubicación, arriba a la izquierda de la tienda.</p>
@@ -60,7 +60,7 @@ export function LocationsPage() {
                         <MapPin size={20} aria-hidden />
                       </span>
                       <div className="min-w-0">
-                        <h3 className="truncate text-[18px] font-bold tracking-[-0.02em]">{loc.name}</h3>
+                        <h3 className="t-h3 truncate">{loc.name}</h3>
                         <p className="truncate text-[13.5px] text-muted">{loc.city || "Ciudad sin definir"}</p>
                       </div>
                     </div>

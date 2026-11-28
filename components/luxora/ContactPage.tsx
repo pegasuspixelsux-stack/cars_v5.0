@@ -16,6 +16,7 @@ export function ContactPage() {
 
   return (
     <PageShell
+      breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Contacto" }]}
       eyebrow="Contacto"
       title="Hablemos de tu próximo auto"
       intro="Escribinos, llamá a tu showroom más cercano o agendá una visita desde la ficha de cualquier auto."
@@ -40,7 +41,7 @@ export function ContactPage() {
                 </span>
               </a>
             ) : null}
-            <Link href="/#catalog" className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4">
+            <Link href="/cars" className="press flex min-h-16 items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-4">
               <span className="grid size-11 place-items-center rounded-[14px] bg-ink text-white">
                 <CalendarDays size={20} aria-hidden />
               </span>
@@ -53,12 +54,12 @@ export function ContactPage() {
 
           {/* Showrooms */}
           <section id="showrooms" aria-labelledby="showrooms-title" className="scroll-mt-24">
-            <h2 id="showrooms-title" className="mt-2 text-[22px] font-bold tracking-[-0.02em] sm:mt-4">Showrooms</h2>
+            <h2 id="showrooms-title" className="t-h2 mt-2 sm:mt-4">Showrooms</h2>
             <ul className="mt-2 sm:mt-4 grid gap-2 sm:grid-cols-2 sm:gap-6">
               {locations.map((l) => (
                 <li key={l.id}>
                   <Panel className="h-full p-5">
-                    <p className="text-[18px] font-bold tracking-[-0.02em]">{l.name}</p>
+                    <h3 className="t-h3">{l.name}</h3>
                     <p className="text-[13.5px] text-muted">{l.city}</p>
                     <ul className="mt-4 flex flex-col gap-1 text-[14px]">
                       <li className="flex min-h-8 items-start gap-2">
@@ -153,7 +154,7 @@ function InquiryForm({ locations }: { locations: string[] }) {
             <span className="grid size-16 place-items-center rounded-full bg-[#16A34A] text-white">
               <Check size={30} strokeWidth={3} aria-hidden />
             </span>
-            <h2 className="mt-4 text-[22px] font-bold tracking-[-0.02em]">Consulta enviada</h2>
+            <h2 className="t-h2 mt-4">Consulta enviada</h2>
             <p className="mt-1 max-w-[300px] text-[14.5px] text-muted">Nuestro equipo te va a contactar a la brevedad.</p>
             <button type="button" onClick={() => setState("form")} className="press mt-6 h-11 rounded-full bg-surface px-5 text-[14px] font-semibold">
               Enviar otra consulta
@@ -171,7 +172,7 @@ function InquiryForm({ locations }: { locations: string[] }) {
             exit={{ opacity: 0, transition: { duration: 0.12 } }}
             className="flex flex-col gap-4"
           >
-            <h2 className="text-[18px] font-semibold tracking-[-0.015em]">Envianos tu consulta</h2>
+            <h2 className="t-h2">Envianos tu consulta</h2>
             <Field id={ids.name} label="Nombre completo" error={errors.name}>
               <input id={ids.name} name="name" autoComplete="name" className={`h-12 ${field(!!errors.name)}`} aria-invalid={!!errors.name} aria-describedby={errors.name ? `${ids.name}-e` : undefined} />
             </Field>

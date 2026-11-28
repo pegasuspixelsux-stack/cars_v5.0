@@ -17,7 +17,7 @@ export function Card({ className = "", children }: { className?: string; childre
 export function CardHeader({ title, id, action }: { title: string; id: string; action?: ReactNode }) {
   return (
     <div className="flex min-h-14 items-center justify-between gap-3 px-5 pt-3">
-      <h2 id={id} className="text-[16px] font-semibold tracking-[-0.015em] text-ink">
+      <h2 id={id} className="t-h2">
         {title}
       </h2>
       {action}

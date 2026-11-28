@@ -273,7 +273,7 @@ function TopNav({ title, onMenu }: { title: string; onMenu: () => void }) {
           <Menu size={20} aria-hidden />
         </button>
         <div className="flex min-w-0 items-center gap-2.5 pl-1 md:pl-0">
-          <h1 className="truncate text-[18px] font-semibold tracking-[-0.02em]">{title}</h1>
+          <h1 className="t-h1-admin truncate">{title}</h1>
           {source === "demo" && (
             <span className="hidden h-6 items-center rounded-full bg-[#D98C0F]/12 px-2.5 text-[11.5px] font-semibold text-[#8A5500] sm:inline-flex">
               Datos demo

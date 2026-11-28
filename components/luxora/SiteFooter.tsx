@@ -30,6 +30,7 @@ export function SiteFooter({ category, location, onCategory, onLocation, classNa
 
   return (
     <footer className={`mt-2 rounded-[22px] bg-surface-2 px-5 pt-7 pb-6 sm:mt-14 sm:rounded-[28px] sm:px-8 sm:pt-9 lg:px-12 lg:pt-12 ${className}`}>
+      <h2 className="sr-only">Información del sitio</h2>
       <div className="grid gap-8 sm:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12">
         <div className="sm:col-span-3 lg:col-span-1">
           <Link href="/" className="inline-flex min-h-11 items-center text-[20px] font-extrabold tracking-[0.08em] text-ink">
@@ -67,7 +68,7 @@ export function SiteFooter({ category, location, onCategory, onLocation, classNa
               </FooterButton>
             ) : (
               <li key={c}>
-                <Link href="/#catalog" className={LINK}>
+                <Link href="/cars" className={LINK}>
                   {c}
                 </Link>
               </li>
@@ -111,7 +112,7 @@ const LINK = "-mx-2 flex min-h-11 items-center gap-1.5 rounded-[10px] px-2 text-
 function FooterColumn({ title, children }: { title: string; children: React.ReactNode }) {
   return (
     <nav aria-label={title}>
-      <h2 className="text-[13px] font-semibold tracking-[0.08em] text-ink uppercase">{title}</h2>
+      <h3 className="text-[13px] font-semibold tracking-[0.08em] text-ink uppercase">{title}</h3>
       <ul className="mt-2 flex flex-col">{children}</ul>
     </nav>
   );

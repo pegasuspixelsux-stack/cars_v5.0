@@ -15,6 +15,8 @@ export function VehicleCard({ car, eager }: Props) {
   const title = vehicleTitle(car);
   const src = car.images[0] ?? "";
   const remote = !src.startsWith("/");
+  // Descriptive alt for image search (e.g. "2025 BMW Serie 7 a la venta en Argentina").
+  const alt = `${car.year} ${title} a la venta en ${car.location}`;
   const label = `${car.year} ${title}. ${formatPrice(car.price)}. ${formatMileage(car.mileage)}. ${car.location}${
     car.verified ? ". Verificado" : ""
   }${car.status === "reserved" ? ". Reservado" : ""}`;
@@ -31,16 +33,19 @@ export function VehicleCard({ car, eager }: Props) {
           // eslint-disable-next-line @next/next/no-img-element
           <img
             src={ikUrl(src, { w: 640, h: 480, fo: "auto" })}
-            alt=""
+            alt={alt}
+            width={640}
+            height={480}
             loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
             className="absolute inset-0 size-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]"
           />
         ) : (
           <Image
             src={src}
-            alt=""
+            alt={alt}
             fill
-            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 340px"
+            sizes="(max-width: 1023px) 50vw, (max-width: 1279px) 33vw, 340px"
             loading={eager ? "eager" : "lazy"}
             fetchPriority={eager ? "high" : "auto"}
             className="object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]"
@@ -75,8 +80,8 @@ export function VehicleCard({ car, eager }: Props) {
         </span>
       </span>
 
-      <span aria-hidden className="block px-0.5 pt-2 sm:pt-2.5 sm:pb-1">
-        <span className="block truncate text-[15px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[16px]">{title}</span>
+      <span className="block px-0.5 pt-2 sm:pt-2.5 sm:pb-1">
+        <h3 className="t-h3 truncate">{title}</h3>
         <span className="mt-1 flex items-center gap-1 text-[12.5px] leading-tight text-muted sm:text-[13.5px]">
           <MapPin size={12} strokeWidth={2.25} className="shrink-0" />
           <span className="truncate">{car.location}</span>

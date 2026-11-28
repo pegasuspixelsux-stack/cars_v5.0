@@ -1,9 +1,16 @@
 import type { Metadata, Viewport } from "next";
+import { SITE } from "@/lib/site";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "LUXORA — Drive Luxury",
-  description: "Descubrí autos de lujo a la venta en Uruguay y Argentina y agendá una visita al showroom.",
+  metadataBase: new URL(SITE.url),
+  title: { default: "Autos de lujo en venta en Uruguay y Argentina | LUXORA", template: "%s | LUXORA" },
+  description: SITE.description,
+  applicationName: SITE.name,
+  openGraph: { type: "website", siteName: SITE.name, locale: SITE.locale, images: [{ url: SITE.ogImage }] },
+  twitter: { card: "summary_large_image" },
+  robots: { index: true, follow: true },
+  formatDetection: { telephone: false },
 };
 
 export const viewport: Viewport = {

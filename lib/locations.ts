@@ -11,25 +11,8 @@ import { addDoc, collection, deleteDoc, doc, onSnapshot, orderBy, query, serverT
 import { useEffect, useState, useSyncExternalStore } from "react";
 import { firestore, isFirebaseConfigured } from "./firebase";
 
-export type DealerLocation = {
-  id: string;
-  /** Display name used across the site, e.g. "Uruguay" */
-  name: string;
-  city: string;
-  address: string;
-  phone: string;
-  hours: string;
-  createdAt: Date;
-};
-
-export type LocationInput = Omit<DealerLocation, "id" | "createdAt">;
-
-export const SAMPLE_LOCATIONS: DealerLocation[] = [
-  { id: "uruguay", name: "Uruguay", city: "Montevideo", address: "", phone: "", hours: "Lun a sáb, 10:00–19:00", createdAt: new Date("2026-01-10T12:00:00Z") },
-  { id: "argentina", name: "Argentina", city: "Buenos Aires", address: "", phone: "", hours: "Lun a sáb, 10:00–19:00", createdAt: new Date("2026-02-14T12:00:00Z") },
-];
-
-export const DEFAULT_LOCATION = SAMPLE_LOCATIONS[0].name;
+export { SAMPLE_LOCATIONS, DEFAULT_LOCATION, type DealerLocation, type LocationInput } from "./locationsData";
+import { SAMPLE_LOCATIONS, type DealerLocation, type LocationInput } from "./locationsData";
 
 // ── Demo store (localStorage) ───────────────────────────────────────────────
 const KEY = "luxora:demo-locations";
