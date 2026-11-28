@@ -3,6 +3,7 @@
 import { formatMileage } from "@/lib/inventory";
 import { TIME_SLOTS } from "@/lib/leads";
 import { formatMoney, formatRelative, vehicleTitle, type Lead, type LeadStage, type Vehicle, type VehicleStatus } from "./data";
+import { Pencil } from "lucide-react";
 import { Skeleton, StageSelect, VehicleStatusBadge, VehicleThumb } from "./ui";
 
 export const TH = "h-10 px-3 text-left text-[11.5px] font-semibold tracking-[0.06em] whitespace-nowrap text-muted uppercase first:pl-5 last:pr-5";
@@ -14,6 +15,7 @@ export function VehiclesTable({
   loading,
   caption,
   onStatusChange,
+  onEdit,
 }: {
   vehicles: Vehicle[];
   now: Date;
@@ -21,6 +23,8 @@ export function VehiclesTable({
   caption: string;
   /** When provided, the status column becomes an inline selector. */
   onStatusChange?: (id: string, s: VehicleStatus) => void;
+  /** When provided, each row gets an edit button. */
+  onEdit?: (v: Vehicle) => void;
 }) {
   return (
     <div className="overflow-x-auto">
@@ -32,6 +36,11 @@ export function VehiclesTable({
             <th scope="col" className={`${TH} text-right`}>Precio</th>
             <th scope="col" className={TH}>Estado</th>
             <th scope="col" className={`${TH} text-right`}>Agregado</th>
+            {onEdit && (
+              <th scope="col" className={TH}>
+                <span className="sr-only">Acciones</span>
+              </th>
+            )}
           </tr>
         </thead>
         <tbody>
@@ -73,6 +82,18 @@ export function VehiclesTable({
                 <td className={`${TD} text-right text-[13px] whitespace-nowrap text-muted tabular-nums`}>
                   <time dateTime={v.createdAt.toISOString()}>{formatRelative(v.createdAt, now)}</time>
                 </td>
+                {onEdit && (
+                  <td className={`${TD} !pl-0`}>
+                    <button
+                      type="button"
+                      onClick={() => onEdit(v)}
+                      aria-label={`Editar ${vehicleTitle(v)} ${v.year}`}
+                      className="press grid size-11 place-items-center rounded-[10px] text-muted hover:bg-surface hover:text-ink"
+                    >
+                      <Pencil size={17} aria-hidden />
+                    </button>
+                  </td>
+                )}
               </tr>
             ))
           )}

@@ -119,7 +119,7 @@ export function LuxoraHome() {
                       id="hero-title"
                       className="mt-1.5 text-[28px] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink sm:text-[34px] lg:text-[40px]"
                     >
-                      Descubrí tu próximo auto
+                      Tu próximo auto
                     </h1>
                   </section>
 

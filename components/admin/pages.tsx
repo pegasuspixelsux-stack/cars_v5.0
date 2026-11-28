@@ -6,7 +6,7 @@ import { useState } from "react";
 import { getIdToken } from "@/lib/auth";
 import { firebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
-import { AddVehicleDialog } from "./AddVehicleDialog";
+import { VehicleDialog } from "./AddVehicleDialog";
 import { formatAppointment, type Lead, type VehicleStatus } from "./data";
 import { TIME_SLOTS } from "@/lib/leads";
 import { useDealer } from "./DealerProvider";
@@ -17,6 +17,8 @@ import { Avatar, Card, CardHeader, StageBadge, VehicleThumb } from "./ui";
 export function InventoryPage() {
   const { vehicles, now, state, source, setVehicleStatus } = useDealer();
   const [adding, setAdding] = useState(false);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const editing = vehicles.find((v) => v.id === editingId) ?? null;
   const [filter, setFilter] = useState<"all" | VehicleStatus>("all");
   const live = source === "firestore";
   if (state === "ready" && live && vehicles.length === 0) return <EmptyState />;
@@ -56,9 +58,11 @@ export function InventoryPage() {
           now={now}
           loading={state === "loading"}
           onStatusChange={(id, s) => void setVehicleStatus(id, s)}
+          onEdit={(v) => setEditingId(v.id)}
         />
       </Card>
-      <AddVehicleDialog open={adding} onClose={() => setAdding(false)} />
+      <VehicleDialog open={adding} onClose={() => setAdding(false)} />
+      <VehicleDialog open={editing !== null} vehicle={editing} onClose={() => setEditingId(null)} />
     </>
   );
 }

@@ -38,6 +38,7 @@ type DealerContext = {
   signOut: () => Promise<void>;
   seedSampleData: () => Promise<"seeded" | "skipped">;
   addVehicle: (v: Omit<Vehicle, "id" | "createdAt">) => Promise<void>;
+  updateVehicle: (id: string, patch: Partial<Omit<Vehicle, "id" | "createdAt">>) => Promise<void>;
   setVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;
   setLeadStage: (id: string, stage: LeadStage) => Promise<void>;
   setLeadNotes: (id: string, notes: string) => Promise<void>;
@@ -207,6 +208,17 @@ export function DealerProvider({ children }: { children: ReactNode }) {
     [live],
   );
 
+  const updateVehicle = useCallback(
+    async (id: string, patch: Partial<Omit<Vehicle, "id" | "createdAt">>) => {
+      if (!live) {
+        setDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, ...patch } : v)));
+        return;
+      }
+      await updateDoc(doc(firestore(), "vehicles", id), { ...patch, updatedAt: serverTimestamp() });
+    },
+    [live],
+  );
+
   const setVehicleStatus = useCallback(
     async (id: string, status: VehicleStatus) => {
       if (!live) {
@@ -269,7 +281,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const value = useMemo<DealerContext>(() => {
-    const actions = { signOut, seedSampleData, addVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser };
+    const actions = { signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser };
     if (!live) {
       return {
         user: user ?? null,
@@ -294,7 +306,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
       now: new Date(),
       ...actions,
     };
-  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser]);
+  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
