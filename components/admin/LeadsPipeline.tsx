@@ -166,7 +166,7 @@ function LeadCard({ lead: l, now, onOpen, onAdvance }: { lead: Lead; now: Date; 
           <span className="shrink-0 text-[12px] text-muted tabular-nums">{formatRelative(l.createdAt, now)}</span>
         </div>
         <p className="mt-0.5 truncate text-[12.5px] text-muted">
-          {l.vehicleTitle} · <span className="tabular-nums">{formatMoney(l.vehiclePrice)}</span>
+          {l.vehicleTitle}{l.vehiclePrice > 0 && <> · <span className="tabular-nums">{formatMoney(l.vehiclePrice)}</span></>}
         </p>
         {l.appointmentDate && (
           <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-[#7C3AED]/10 px-2 py-0.5 text-[12px] font-medium text-[#6D28D9] tabular-nums">
@@ -223,7 +223,7 @@ function ListView({ leads, now, onOpen, onStage }: { leads: Lead[]; now: Date; o
                 </td>
                 <td className={`${TD} w-full max-w-0`}>
                   <p className="truncate text-[13.5px]">{l.vehicleTitle}</p>
-                  <p className="text-[12.5px] text-muted tabular-nums">{formatMoney(l.vehiclePrice)}</p>
+                  {l.vehiclePrice > 0 && <p className="text-[12.5px] text-muted tabular-nums">{formatMoney(l.vehiclePrice)}</p>}
                 </td>
                 <td className={TD}>
                   <StageSelect stage={l.stage} label={`Etapa de ${l.customerName}`} onChange={(s) => onStage(l.id, s)} />
@@ -318,7 +318,7 @@ function LeadDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
             <VehicleThumb src={lead.vehicleImage} size={64} />
             <div className="min-w-0">
               <p className="truncate text-[14px] font-semibold">{lead.vehicleTitle}</p>
-              <p className="text-[13px] text-muted tabular-nums">{formatMoney(lead.vehiclePrice)}</p>
+              {lead.vehiclePrice > 0 && <p className="text-[13px] text-muted tabular-nums">{formatMoney(lead.vehiclePrice)}</p>}
             </div>
           </div>
 

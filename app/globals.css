@@ -47,6 +47,10 @@ body {
 .press:active {
   transform: scale(0.97);
 }
+/* Small icon buttons (burger, close): a touch more travel */
+.press-strong:active {
+  transform: scale(0.95);
+}
 
 .no-scrollbar {
   scrollbar-width: none;

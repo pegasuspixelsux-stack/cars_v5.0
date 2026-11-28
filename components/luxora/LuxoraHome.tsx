@@ -3,7 +3,7 @@
 import { MotionConfig } from "motion/react";
 import { HeroBanner } from "./HeroBanner";
 import { SiteFooter } from "./SiteFooter";
-import { BellRing, Check, MapPin, Sparkles } from "lucide-react";
+import { BellRing, Check, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
@@ -26,6 +26,9 @@ import { SearchFilterBar } from "./SearchFilterBar";
 import { Sheet } from "./Sheet";
 import { TopHeader } from "./TopHeader";
 import { MyVisits } from "./MyVisits";
+import { AccountCard } from "./AccountCard";
+import { SITE_LINKS } from "./MenuDrawer";
+import Link from "next/link";
 import { useInventory } from "@/lib/useInventory";
 import { DEFAULT_LOCATION, useLocations } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
@@ -97,7 +100,7 @@ export function LuxoraHome() {
         {/* Same single-column layout at every size; the column widens on tablet/desktop */}
         <div className="relative mx-auto w-full max-w-[1440px]">
           <div>
-            <main className="px-5 pb-[calc(env(safe-area-inset-bottom)+112px)] sm:px-8 sm:pb-32 lg:px-10 lg:pb-16">
+            <main className="px-2 pb-[calc(env(safe-area-inset-bottom)+112px)] sm:px-6 sm:pb-32 lg:px-8 lg:pb-16">
               <TopHeader
                 location={location}
                 unreadCount={unread}
@@ -106,7 +109,6 @@ export function LuxoraHome() {
                   setSheet("notifications");
                   setUnread(0);
                 }}
-                onProfileClick={() => setTab("profile")}
               />
 
               {tab === "home" ? (
@@ -141,7 +143,7 @@ export function LuxoraHome() {
                     </div>
                   </div>
 
-                  <section aria-labelledby="results-title" className="mt-4 scroll-mt-4 sm:mt-6">
+                  <section id="catalog" aria-labelledby="results-title" className="mt-4 scroll-mt-4 sm:mt-6 lg:scroll-mt-24">
                     <div className="mb-3 flex sm:mb-4 items-baseline justify-between">
                       <h2 id="results-title" className="text-[18px] font-semibold tracking-[-0.015em] text-ink sm:text-[22px]">
                         {category === ALL_CARS ? "Autos cerca tuyo" : `${category} cerca tuyo`}
@@ -167,13 +169,14 @@ export function LuxoraHome() {
               ) : (
                 tab === "appointments" ? (
                   <MyVisits onBrowse={() => setTab("home")} />
+                ) : tab === "profile" ? (
+                  <ProfileTab />
                 ) : (
                   <TabPlaceholder tab={tab} onBack={() => setTab("home")} />
                 )
               )}
 
               <SiteFooter
-                locations={locations.map((l) => l.name)}
                 category={category}
                 location={location}
                 onCategory={(c) => {
@@ -270,7 +273,35 @@ function scrollToResults() {
   });
 }
 
-function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home" | "appointments">; onBack: () => void }) {
+function ProfileTab() {
+  return (
+    <section aria-labelledby="profile-title" className="mt-6 sm:mt-8">
+      <h1 id="profile-title" className="text-[28px] font-extrabold tracking-[-0.025em] sm:text-[34px]">Perfil</h1>
+      <p className="mt-1 text-[14.5px] text-muted">Tu cuenta y accesos rápidos.</p>
+      <div className="mt-5 max-w-[560px]">
+        <AccountCard />
+      </div>
+      <nav aria-label="Accesos rápidos" className="mt-4 max-w-[560px]">
+        <ul className="overflow-hidden rounded-[18px] border border-black/[0.06] bg-white">
+          {SITE_LINKS.map(({ href, label, description, icon: Icon }) => (
+            <li key={href} className="border-t border-black/[0.05] first:border-t-0">
+              <Link href={href} className="flex min-h-14 items-center gap-3 px-4 py-2 transition-colors duration-150 hover:bg-surface-2">
+                <Icon size={19} aria-hidden className="shrink-0 text-ink" />
+                <span className="min-w-0 flex-1">
+                  <span className="block text-[15.5px] font-semibold">{label}</span>
+                  <span className="block truncate text-[13px] text-muted">{description}</span>
+                </span>
+                <ChevronRight size={18} aria-hidden className="shrink-0 text-muted-2" />
+              </Link>
+            </li>
+          ))}
+        </ul>
+      </nav>
+    </section>
+  );
+}
+
+function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home" | "appointments" | "profile">; onBack: () => void }) {
   const { label, icon: Icon } = TABS.find((t) => t.id === tab)!;
   return (
     <section aria-labelledby="tab-title" className="flex min-h-[60dvh] flex-col items-center justify-center text-center">

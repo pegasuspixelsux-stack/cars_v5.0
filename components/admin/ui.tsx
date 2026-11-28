@@ -3,7 +3,7 @@
 import Image from "next/image";
 import type { ReactNode } from "react";
 import { ikUrl } from "@/lib/imagekit";
-import { ChevronDown } from "lucide-react";
+import { ChevronDown, MessageSquare } from "lucide-react";
 import { initials, LEAD_STAGES, STAGE_LABEL, STAGE_STEP, VEHICLE_STATUS_LABEL, type LeadStage, type VehicleStatus } from "./data";
 
 export function Card({ className = "", children }: { className?: string; children: ReactNode }) {
@@ -129,6 +129,13 @@ export function Avatar({ name, src, size = 36 }: { name: string; src?: string | 
 export function VehicleThumb({ src, size = 48 }: { src: string; size?: number }) {
   const w = size;
   const h = Math.round(size * 0.75);
+  if (!src) {
+    return (
+      <span aria-hidden className="grid shrink-0 place-items-center rounded-[10px] bg-surface text-muted" style={{ width: w, height: h }}>
+        <MessageSquare size={Math.round(size * 0.32)} />
+      </span>
+    );
+  }
   const transformed = ikUrl(src, { w: w * 2, h: h * 2, fo: "auto" });
   const isRemote = !transformed.startsWith("/");
   return (

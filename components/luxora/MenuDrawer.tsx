@@ -1,0 +1,155 @@
+"use client";
+
+import Link from "next/link";
+import { usePathname } from "next/navigation";
+import { AnimatePresence, MotionConfig, motion } from "motion/react";
+import { Car, ChevronRight, Info, Landmark, Menu, MessageCircle, X, type LucideIcon } from "lucide-react";
+import { useEffect, useId, useRef, useState } from "react";
+import { AccountCard } from "./AccountCard";
+
+export const SITE_LINKS: { href: string; label: string; description: string; icon: LucideIcon }[] = [
+  { href: "/#catalog", label: "Catálogo", description: "Todos los autos a la venta", icon: Car },
+  { href: "/financing", label: "Financiación", description: "Calculá tu cuota y entregá tu auto", icon: Landmark },
+  { href: "/about", label: "Sobre nosotros", description: "Showrooms, inspecciones y publicaciones", icon: Info },
+  { href: "/contact", label: "Contacto", description: "Showrooms, WhatsApp y visitas", icon: MessageCircle },
+];
+
+const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
+
+/** Top-right burger button + its slide-over navigation drawer. */
+export function BurgerMenu({ className = "" }: { className?: string }) {
+  const [open, setOpen] = useState(false);
+  const triggerRef = useRef<HTMLButtonElement>(null);
+  return (
+    <>
+      <button
+        ref={triggerRef}
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label="Abrir menú"
+        aria-haspopup="dialog"
+        aria-expanded={open}
+        className={`press press-strong grid size-11 place-items-center rounded-full bg-surface-2 text-ink transition-colors duration-150 hover:bg-surface ${className}`}
+      >
+        <Menu size={20} strokeWidth={2.1} aria-hidden />
+      </button>
+      <MotionConfig reducedMotion="user">
+        <AnimatePresence>{open && <Drawer onClose={() => setOpen(false)} returnFocus={triggerRef} />}</AnimatePresence>
+      </MotionConfig>
+    </>
+  );
+}
+
+function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: React.RefObject<HTMLButtonElement | null> }) {
+  const titleId = useId();
+  const panelRef = useRef<HTMLDivElement>(null);
+  const pathname = usePathname();
+
+  useEffect(() => {
+    const trigger = returnFocus.current;
+    panelRef.current?.querySelector<HTMLElement>("a,button")?.focus();
+    const html = document.documentElement;
+    html.style.overflow = "hidden";
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Escape") {
+        e.preventDefault();
+        onClose();
+        return;
+      }
+      if (e.key !== "Tab" || !panelRef.current) return;
+      const items = [...panelRef.current.querySelectorAll<HTMLElement>("a[href],button:not([disabled])")];
+      const first = items[0];
+      const last = items[items.length - 1];
+      if (e.shiftKey && document.activeElement === first) {
+        e.preventDefault();
+        last?.focus();
+      } else if (!e.shiftKey && document.activeElement === last) {
+        e.preventDefault();
+        first?.focus();
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => {
+      window.removeEventListener("keydown", onKey);
+      html.style.overflow = "";
+      trigger?.focus({ preventScroll: true });
+    };
+  }, [onClose, returnFocus]);
+
+  return (
+    <div className="fixed inset-0 z-[60]">
+      <motion.div
+        aria-hidden
+        className="absolute inset-0 bg-black/30 backdrop-blur-[6px]"
+        initial={{ opacity: 0 }}
+        animate={{ opacity: 1 }}
+        exit={{ opacity: 0, transition: { duration: 0.18 } }}
+        transition={{ duration: 0.22 }}
+        onClick={onClose}
+      />
+      <motion.div
+        ref={panelRef}
+        role="dialog"
+        aria-modal="true"
+        aria-labelledby={titleId}
+        className="absolute inset-y-0 right-0 flex w-[min(380px,88vw)] flex-col bg-white pt-[env(safe-area-inset-top)] pb-[env(safe-area-inset-bottom)] shadow-[-16px_0_40px_-20px_rgba(0,0,0,0.3)]"
+        initial={{ x: "100%" }}
+        animate={{ x: 0 }}
+        exit={{ x: "100%", transition: { duration: 0.22, ease: [0.32, 0.72, 0, 1] } }}
+        transition={SPRING}
+      >
+        <div className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5">
+          <p id={titleId} className="text-[17px] font-extrabold tracking-[0.08em]">
+            LUXORA
+          </p>
+          <button
+            type="button"
+            onClick={onClose}
+            aria-label="Cerrar menú"
+            className="press press-strong grid size-11 place-items-center rounded-full bg-surface-2 text-ink hover:bg-surface"
+          >
+            <X size={19} strokeWidth={2.25} aria-hidden />
+          </button>
+        </div>
+
+        <nav aria-label="Menú del sitio" className="flex-1 overflow-y-auto px-3 pt-2">
+          <ul className="flex flex-col gap-1">
+            {SITE_LINKS.map(({ href, label, description, icon: Icon }, i) => {
+              const active = href !== "/#catalog" && pathname === href;
+              return (
+                <motion.li
+                  key={href}
+                  initial={{ opacity: 0, x: 12 }}
+                  animate={{ opacity: 1, x: 0 }}
+                  transition={{ ...SPRING, delay: 0.04 + i * 0.035 }}
+                >
+                  <Link
+                    href={href}
+                    onClick={onClose}
+                    aria-current={active ? "page" : undefined}
+                    className={`press group flex min-h-14 items-center gap-3.5 rounded-[16px] px-3 py-2 transition-colors duration-150 ${
+                      active ? "bg-surface" : "hover:bg-surface-2"
+                    }`}
+                  >
+                    <span className={`grid size-10 shrink-0 place-items-center rounded-[12px] ${active ? "bg-ink text-white" : "bg-surface text-ink"}`}>
+                      <Icon size={19} strokeWidth={2.1} aria-hidden />
+                    </span>
+                    <span className="min-w-0 flex-1">
+                      <span className="block text-[17px] leading-tight font-semibold tracking-[-0.015em] text-ink">{label}</span>
+                      <span className="mt-0.5 block truncate text-[13px] text-muted">{description}</span>
+                    </span>
+                    <ChevronRight size={18} aria-hidden className="shrink-0 text-muted-2 transition-transform duration-150 group-hover:translate-x-0.5" />
+                  </Link>
+                </motion.li>
+              );
+            })}
+          </ul>
+        </nav>
+
+        <div className="border-t border-black/[0.06] p-4" onClick={(e) => (e.target as HTMLElement).closest("a") && onClose()}>
+          <AccountCard compact />
+        </div>
+      </motion.div>
+    </div>
+  );
+}

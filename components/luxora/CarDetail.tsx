@@ -10,6 +10,7 @@ import { formatMileage, formatPrice, vehicleTitle, VEHICLE_STATUS_LABEL, type Ve
 import { useInventory } from "@/lib/useInventory";
 import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
 import { VehicleCard } from "./VehicleCard";
+import { BurgerMenu } from "./MenuDrawer";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? "";
 
@@ -62,7 +63,7 @@ export function CarDetail({ id }: { id: string }) {
             {similar.length > 0 && (
               <section aria-labelledby="similar-title" className="mt-10">
                 <h2 id="similar-title" className="text-[18px] font-semibold tracking-[-0.015em]">También te puede interesar</h2>
-                <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4 sm:gap-x-5">
+                <ul className="mt-4 grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-6 lg:gap-x-8">
                   {similar.map((v) => (
                     <li key={v.id} className="min-w-0">
                       <VehicleCard car={v} />
@@ -90,7 +91,7 @@ export function CarDetail({ id }: { id: string }) {
         </div>
 
         {/* Mobile sticky action bar */}
-        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.06] bg-white/90 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] backdrop-blur-xl sm:px-8 lg:hidden">
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.06] bg-white/90 px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+8px)] backdrop-blur-xl sm:px-6 sm:pt-3 lg:hidden">
           <div className="mx-auto flex max-w-[1200px] items-center gap-4">
             <p className="shrink-0">
               <span className="block text-[20px] leading-none font-bold tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</span>
@@ -117,14 +118,17 @@ function Shell({ children }: { children: React.ReactNode }) {
   return (
     <div className="min-h-dvh bg-white">
       <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/85 backdrop-blur-[12px]">
-        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-3 sm:px-6 lg:px-8">
-          <Link href="/" className="press flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-2 sm:px-6 lg:px-8">
+          <Link href="/" className="press -ml-1 flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
             <ArrowLeft size={18} aria-hidden /> Autos a la venta
           </Link>
-          <Link href="/" className="flex h-11 items-center px-2 text-[17px] font-extrabold tracking-[0.08em]">LUXORA</Link>
+          <div className="flex items-center gap-1">
+            <Link href="/" className="hidden h-11 items-center px-2 text-[17px] font-extrabold tracking-[0.08em] sm:flex">LUXORA</Link>
+            <BurgerMenu />
+          </div>
         </div>
       </header>
-      <main className="mx-auto max-w-[1200px] px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+120px)] sm:px-8 sm:pt-6 lg:px-10 lg:pb-16">{children}</main>
+      <main className="mx-auto max-w-[1200px] px-2 pt-2 pb-[calc(env(safe-area-inset-bottom)+120px)] sm:px-6 sm:pt-6 lg:px-8 lg:pb-16">{children}</main>
     </div>
   );
 }
@@ -299,7 +303,7 @@ export function CarDetailSkeleton() {
   return (
     <div className="min-h-dvh bg-white">
       <div className="h-16 border-b border-black/[0.06]" />
-      <div className="mx-auto max-w-[1200px] px-5 pt-4 sm:px-8 lg:px-10">
+      <div className="mx-auto max-w-[1200px] px-2 pt-2 sm:px-6 lg:px-8">
         <div className="aspect-[4/3] animate-pulse rounded-[22px] bg-surface motion-reduce:animate-none sm:aspect-[16/10] lg:w-[calc(100%-420px)]" />
         <div className="mt-5 h-8 w-2/3 animate-pulse rounded-[8px] bg-surface motion-reduce:animate-none" />
         <div className="mt-3 h-8 w-1/3 animate-pulse rounded-[8px] bg-surface motion-reduce:animate-none" />

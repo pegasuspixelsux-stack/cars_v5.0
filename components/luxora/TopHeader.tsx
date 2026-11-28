@@ -1,6 +1,7 @@
 "use client";
 
-import { Bell, ChevronDown, MapPin, UserRound } from "lucide-react";
+import { Bell, ChevronDown, MapPin } from "lucide-react";
+import { BurgerMenu } from "./MenuDrawer";
 import type { Location } from "./data";
 
 type Props = {
@@ -8,10 +9,9 @@ type Props = {
   unreadCount: number;
   onLocationClick: () => void;
   onNotificationsClick: () => void;
-  onProfileClick: () => void;
 };
 
-export function TopHeader({ location, unreadCount, onLocationClick, onNotificationsClick, onProfileClick }: Props) {
+export function TopHeader({ location, unreadCount, onLocationClick, onNotificationsClick }: Props) {
   return (
     <header className="flex items-center justify-between gap-3 pt-[max(12px,env(safe-area-inset-top))]">
       <button
@@ -42,14 +42,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
             />
           )}
         </button>
-        <button
-          type="button"
-          onClick={onProfileClick}
-          aria-label="Perfil"
-          className="press grid size-11 place-items-center rounded-full bg-gradient-to-b from-[#2A2A2A] to-ink text-white"
-        >
-          <UserRound size={19} strokeWidth={2} aria-hidden />
-        </button>
+        <BurgerMenu />
       </div>
     </header>
   );

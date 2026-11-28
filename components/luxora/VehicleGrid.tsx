@@ -42,7 +42,7 @@ export function VehicleGrid({ cars, emptyState }: Props) {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
+    <ul className="grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-3 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-4 lg:gap-x-8 lg:gap-y-9">
       <AnimatePresence mode="popLayout" initial={false}>
         {cars.map((car, i) => (
           <motion.li

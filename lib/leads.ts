@@ -144,7 +144,10 @@ export type NewLeadInput = {
   message: string;
   appointmentDate: Date | null;
   appointmentSlot: TimeSlot | null;
-  vehicle: Vehicle;
+  /** null = general inquiry from the Contact page */
+  vehicle: Vehicle | null;
+  /** Shown as the "car" line for general inquiries, e.g. "Consulta general · Uruguay" */
+  subject?: string;
 };
 
 const DEMO_KEY = "luxora:demo-leads";
@@ -158,10 +161,10 @@ export async function createLead(input: NewLeadInput): Promise<void> {
     email: input.email.trim(),
     message: input.message.trim(),
     notes: "",
-    vehicleId: input.vehicle.id,
-    vehicleTitle: `${input.vehicle.year} ${vehicleTitle(input.vehicle)}`,
-    vehiclePrice: input.vehicle.price,
-    vehicleImage: input.vehicle.images[0] ?? "",
+    vehicleId: input.vehicle?.id ?? "",
+    vehicleTitle: input.vehicle ? `${input.vehicle.year} ${vehicleTitle(input.vehicle)}` : (input.subject ?? "Consulta general"),
+    vehiclePrice: input.vehicle?.price ?? 0,
+    vehicleImage: input.vehicle?.images[0] ?? "",
     stage,
     appointmentSlot: input.appointmentSlot,
   };

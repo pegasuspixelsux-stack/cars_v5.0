@@ -25,7 +25,7 @@ export function CategoryChips({ value, onChange }: Props) {
       layoutScroll
       role="group"
       aria-label="Categorías de autos"
-      className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
+      className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto scroll-px-2 px-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
     >
       {CATEGORY_FILTERS.map((c) => {
         const active = c === value;

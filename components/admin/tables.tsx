@@ -140,7 +140,7 @@ export function LeadsTable({
                 </td>
                 <td className={`${TD} w-full max-w-0`}>
                   <p className="truncate text-[13.5px] text-ink">{l.vehicleTitle}</p>
-                  <p className="text-[12.5px] text-muted tabular-nums">{formatMoney(l.vehiclePrice)}</p>
+                  {l.vehiclePrice > 0 && <p className="text-[12.5px] text-muted tabular-nums">{formatMoney(l.vehiclePrice)}</p>}
                 </td>
                 <td className={TD}>
                   <StageSelect compact stage={l.stage} label={`Etapa de ${l.customerName}`} onChange={(s) => onStageChange(l.id, s)} />
