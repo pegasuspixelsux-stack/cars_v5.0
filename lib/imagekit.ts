@@ -44,6 +44,16 @@ export function ikUrl(src: string, t: ImageTransform = {}) {
 
 export type UploadResult = { url: string; fileId: string; name: string };
 
+/** Delete files from ImageKit via the server (private key stays server-side). */
+export async function deleteFromImageKit(fileIds: string[], idToken: string) {
+  const res = await fetch("/api/imagekit/delete", {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${idToken}` },
+    body: JSON.stringify({ fileIds }),
+  });
+  if (!res.ok) throw new Error((await res.json().catch(() => null))?.error ?? "No se pudieron borrar las fotos.");
+}
+
 /** Upload a file straight to ImageKit using a short-lived server signature. */
 export async function uploadToImageKit(file: File, idToken: string, folder = "/luxora/vehicles"): Promise<UploadResult> {
   if (!isImageKitConfigured) throw new Error("ImageKit no está configurado.");

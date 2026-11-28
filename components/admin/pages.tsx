@@ -7,7 +7,9 @@ import { getIdToken } from "@/lib/auth";
 import { firebaseAuth, isFirebaseConfigured } from "@/lib/firebase";
 import { isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
 import { VehicleDialog } from "./AddVehicleDialog";
-import { formatAppointment, type Lead, type VehicleStatus } from "./data";
+import { formatAppointment, vehicleTitle, type Lead, type Vehicle, type VehicleStatus } from "./data";
+import { ConfirmDialog } from "./ConfirmDialog";
+import { AnimatePresence, motion } from "motion/react";
 import { TIME_SLOTS } from "@/lib/leads";
 import { useDealer } from "./DealerProvider";
 import { EmptyState } from "./Overview";
@@ -15,14 +17,21 @@ import { VehiclesTable } from "./tables";
 import { Avatar, Card, CardHeader, StageBadge, VehicleThumb } from "./ui";
 
 export function InventoryPage() {
-  const { vehicles, now, state, source, setVehicleStatus } = useDealer();
+  const { vehicles, now, state, source, setVehicleStatus, setVehiclePublished, deleteVehicle } = useDealer();
   const [adding, setAdding] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const editing = vehicles.find((v) => v.id === editingId) ?? null;
-  const [filter, setFilter] = useState<"all" | VehicleStatus>("all");
+  const [filter, setFilter] = useState<"all" | "unpublished" | VehicleStatus>("all");
+  const [deleting, setDeleting] = useState<Vehicle | null>(null);
+  const [toast, setToast] = useState<string | null>(null);
   const live = source === "firestore";
   if (state === "ready" && live && vehicles.length === 0) return <EmptyState />;
-  const shown = filter === "all" ? vehicles : vehicles.filter((v) => v.status === filter);
+  const shown =
+    filter === "all" ? vehicles : filter === "unpublished" ? vehicles.filter((v) => v.published === false) : vehicles.filter((v) => v.status === filter);
+  const flash = (msg: string) => {
+    setToast(msg);
+    window.setTimeout(() => setToast((t) => (t === msg ? null : t)), 2400);
+  };
   return (
     <>
       <Card className="min-w-0 pb-2">
@@ -41,6 +50,7 @@ export function InventoryPage() {
               <option value="available">Disponible</option>
               <option value="reserved">Reservado</option>
               <option value="sold">Vendido</option>
+              <option value="unpublished">No publicados</option>
             </select>
             <button
               type="button"
@@ -58,11 +68,48 @@ export function InventoryPage() {
           now={now}
           loading={state === "loading"}
           onStatusChange={(id, s) => void setVehicleStatus(id, s)}
-          onEdit={(v) => setEditingId(v.id)}
+          thumbSize={96}
+          actions={{
+            onEdit: (v) => setEditingId(v.id),
+            onTogglePublished: (v) => {
+              const next = v.published === false;
+              void setVehiclePublished(v.id, next);
+              flash(next ? `${vehicleTitle(v)} publicado en la tienda` : `${vehicleTitle(v)} oculto de la tienda`);
+            },
+            onDelete: (v) => setDeleting(v),
+          }}
         />
       </Card>
       <VehicleDialog open={adding} onClose={() => setAdding(false)} />
       <VehicleDialog open={editing !== null} vehicle={editing} onClose={() => setEditingId(null)} />
+      <ConfirmDialog
+        open={deleting !== null}
+        title={deleting ? `¿Eliminar ${vehicleTitle(deleting)} ${deleting.year}?` : ""}
+        body="Se borra del inventario y de la tienda. Esta acción no se puede deshacer. Las consultas asociadas se conservan."
+        confirmLabel="Eliminar"
+        onCancel={() => setDeleting(null)}
+        onConfirm={async () => {
+          if (!deleting) return;
+          const title = vehicleTitle(deleting);
+          await deleteVehicle(deleting.id);
+          setDeleting(null);
+          flash(`${title} eliminado`);
+        }}
+      />
+      <AnimatePresence>
+        {toast && (
+          <motion.div
+            role="status"
+            initial={{ opacity: 0, y: 8 }}
+            animate={{ opacity: 1, y: 0 }}
+            exit={{ opacity: 0, y: 8 }}
+            transition={{ type: "spring", stiffness: 400, damping: 32 }}
+            className="fixed bottom-6 left-1/2 z-50 -translate-x-1/2 rounded-full bg-ink px-4 py-2.5 text-[14px] font-medium text-white shadow-lg"
+          >
+            {toast}
+          </motion.div>
+        )}
+      </AnimatePresence>
     </>
   );
 }

@@ -6,7 +6,7 @@ import { MotionConfig } from "motion/react";
 import { ArrowLeft, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { ikUrl } from "@/lib/imagekit";
-import { formatMileage, formatPrice, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
+import { formatMileage, formatPrice, isListed, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
 import { useInventory } from "@/lib/useInventory";
 import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
 import { VehicleCard } from "./VehicleCard";
@@ -17,7 +17,8 @@ const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? 
 export function CarDetail({ id }: { id: string }) {
   const { vehicles, loading } = useInventory();
   const [mode, setMode] = useState<VisitMode | null>(null);
-  const car = vehicles.find((v) => v.id === id);
+  // Unpublished cars behave as unlisted on the storefront.
+  const car = vehicles.find((v) => v.id === id && v.published !== false);
 
   if (loading) return <CarDetailSkeleton />;
   if (!car) {
@@ -34,7 +35,7 @@ export function CarDetail({ id }: { id: string }) {
     );
   }
 
-  const similar = vehicles.filter((v) => v.id !== car.id && v.category === car.category && v.status !== "sold").slice(0, 4);
+  const similar = vehicles.filter((v) => v.id !== car.id && v.category === car.category && isListed(v)).slice(0, 4);
   const sold = car.status === "sold";
 
   return (

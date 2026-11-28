@@ -137,7 +137,7 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
         await updateVehicle(vehicle.id, data);
       } else {
         const n = Date.now() % 1000;
-        await addVehicle({ ...data, stockNumber: `LX-${year}-${String(n).padStart(3, "0")}`, verified: true });
+        await addVehicle({ ...data, stockNumber: `LX-${year}-${String(n).padStart(3, "0")}`, verified: true, published: true });
       }
       onClose();
     } catch (err) {

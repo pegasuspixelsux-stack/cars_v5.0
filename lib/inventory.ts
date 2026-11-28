@@ -25,6 +25,8 @@ export type Vehicle = {
   vin: string;
   stockNumber: string;
   status: VehicleStatus;
+  /** false = hidden from the storefront (draft / unpublished) */
+  published: boolean;
   verified: boolean;
   location: Location;
   images: string[];
@@ -39,6 +41,9 @@ export const VEHICLE_STATUS_LABEL: Record<VehicleStatus, string> = {
 };
 
 export const vehicleTitle = (v: Pick<Vehicle, "make" | "model">) => `${v.make} ${v.model}`;
+
+/** Listed on the storefront: published and not sold. */
+export const isListed = (v: Pick<Vehicle, "published" | "status">) => v.published !== false && v.status !== "sold";
 
 /** Fixed reference time so sample data (and SSR) is deterministic. */
 export const SAMPLE_NOW = new Date("2026-11-28T18:00:00+05:30");
@@ -120,6 +125,7 @@ export const SAMPLE_VEHICLES: Vehicle[] = [2025, 2024].flatMap((year, yi) =>
       vin: pseudoVin(n),
       stockNumber: `LX-${year}-${String(n + 1).padStart(3, "0")}`,
       status,
+      published: true,
       verified: car.verified,
       location: car.location,
       images: [car.image],

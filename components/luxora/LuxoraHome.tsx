@@ -30,6 +30,7 @@ import { AccountCard } from "./AccountCard";
 import { SITE_LINKS } from "./MenuDrawer";
 import Link from "next/link";
 import { useInventory } from "@/lib/useInventory";
+import { isListed } from "@/lib/inventory";
 import { DEFAULT_LOCATION, useLocations } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
 
@@ -51,7 +52,7 @@ export function LuxoraHome() {
   const [sheet, setSheet] = useState<OpenSheet>(null);
   const { vehicles } = useInventory();
   // Sold cars stay in the dashboard but are not listed on the storefront.
-  const forSale = useMemo(() => mixByCategory(vehicles.filter((v) => v.status !== "sold")), [vehicles]);
+  const forSale = useMemo(() => mixByCategory(vehicles.filter(isListed)), [vehicles]);
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
 
   const closeSheet = useCallback(() => setSheet(null), []);

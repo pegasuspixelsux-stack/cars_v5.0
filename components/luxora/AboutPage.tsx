@@ -4,13 +4,14 @@ import Link from "next/link";
 import { ArrowRight, BadgeCheck, Building2, ClipboardCheck, FileSearch, MapPin, Users } from "lucide-react";
 import { useLocations } from "@/lib/locations";
 import { useInventory } from "@/lib/useInventory";
+import { isListed } from "@/lib/inventory";
 import { PageShell, Panel } from "./PageShell";
 
 export function AboutPage() {
   const { vehicles } = useInventory();
   const { locations } = useLocations();
-  const forSale = vehicles.filter((v) => v.status !== "sold").length;
-  const verified = vehicles.filter((v) => v.status !== "sold" && v.verified).length;
+  const forSale = vehicles.filter(isListed).length;
+  const verified = vehicles.filter((v) => isListed(v) && v.verified).length;
 
   return (
     <PageShell
@@ -60,7 +61,7 @@ export function AboutPage() {
         <h2 id="network-title" className="text-[22px] font-bold tracking-[-0.02em]">Nuestros showrooms</h2>
         <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
           {locations.map((l) => {
-            const count = vehicles.filter((v) => v.location === l.name && v.status !== "sold").length;
+            const count = vehicles.filter((v) => v.location === l.name && isListed(v)).length;
             return (
               <li key={l.id}>
                 <Panel className="flex items-center gap-4 p-5">

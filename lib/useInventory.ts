@@ -5,12 +5,14 @@ import { useEffect, useState } from "react";
 import { toVehicle } from "@/components/admin/DealerProvider";
 import { firestore, isFirebaseConfigured } from "./firebase";
 import { SAMPLE_VEHICLES, type Vehicle } from "./inventory";
+import { useDemoVehicles } from "./demoVehicles";
 
 /**
  * Public storefront inventory. Live Firestore `vehicles` when configured
  * (requires public read in firestore.rules), otherwise the sample inventory.
  */
 export function useInventory(): { vehicles: Vehicle[]; loading: boolean; error: string | null } {
+  const demo = useDemoVehicles();
   const [live, setLive] = useState<Vehicle[] | null>(null);
   const [error, setError] = useState<string | null>(null);
 
@@ -23,7 +25,7 @@ export function useInventory(): { vehicles: Vehicle[]; loading: boolean; error: 
     );
   }, []);
 
-  if (!isFirebaseConfigured) return { vehicles: SAMPLE_VEHICLES, loading: false, error: null };
+  if (!isFirebaseConfigured) return { vehicles: demo, loading: false, error: null };
   // Fall back to samples if the live read fails (e.g. rules not deployed yet).
   if (error) return { vehicles: SAMPLE_VEHICLES, loading: false, error };
   return { vehicles: live ?? [], loading: live === null, error: null };

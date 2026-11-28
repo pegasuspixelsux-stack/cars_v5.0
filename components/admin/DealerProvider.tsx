@@ -11,15 +11,18 @@ import {
   serverTimestamp,
   Timestamp,
   updateDoc,
+  deleteDoc,
   writeBatch,
   type DocumentData,
 } from "firebase/firestore";
 import { useRouter } from "next/navigation";
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
-import { signOut as authSignOut, watchUser, type AuthUser } from "@/lib/auth";
+import { getIdToken, signOut as authSignOut, watchUser, type AuthUser } from "@/lib/auth";
+import { deleteFromImageKit } from "@/lib/imagekit";
 import { firestore, isFirebaseConfigured } from "@/lib/firebase";
 import { SAMPLE_NOW, SAMPLE_VEHICLES, type Vehicle, type VehicleStatus } from "@/lib/inventory";
 import { LEAD_STAGES, readDemoLeads, SAMPLE_LEADS, type Lead, type LeadStage } from "@/lib/leads";
+import { updateDemoVehicles, useDemoVehicles } from "@/lib/demoVehicles";
 import { SAMPLE_USERS, type TeamUser } from "./data";
 
 type LoadState = "loading" | "ready" | "error";
@@ -40,6 +43,8 @@ type DealerContext = {
   addVehicle: (v: Omit<Vehicle, "id" | "createdAt">) => Promise<void>;
   updateVehicle: (id: string, patch: Partial<Omit<Vehicle, "id" | "createdAt">>) => Promise<void>;
   setVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;
+  setVehiclePublished: (id: string, published: boolean) => Promise<void>;
+  deleteVehicle: (id: string) => Promise<void>;
   setLeadStage: (id: string, stage: LeadStage) => Promise<void>;
   setLeadNotes: (id: string, notes: string) => Promise<void>;
   inviteUser: (u: Pick<TeamUser, "name" | "email" | "role">) => Promise<void>;
@@ -83,6 +88,7 @@ export function toVehicle(id: string, d: DocumentData): Vehicle {
     vin: str(d.vin),
     stockNumber: str(d.stockNumber),
     status: d.status === "sold" ? "sold" : d.status === "reserved" ? "reserved" : "available",
+    published: d.published !== false,
     verified: Boolean(d.verified),
     location: typeof d.location === "string" && d.location ? d.location : "Uruguay",
     images: Array.isArray(d.images) ? d.images.filter((x: unknown) => typeof x === "string") : [],
@@ -139,7 +145,8 @@ export function DealerProvider({ children }: { children: ReactNode }) {
   const [error, setError] = useState<string | null>(null);
 
   // Demo collections (editable in memory; storefront leads from this browser merged in)
-  const [demoVehicles, setDemoVehicles] = useState<Vehicle[]>(SAMPLE_VEHICLES);
+  // Demo inventory is shared with the storefront via localStorage (see lib/demoVehicles).
+  const demoVehicles = useDemoVehicles();
   const [demoLeads, setDemoLeads] = useState<Lead[]>(SAMPLE_LEADS);
   const [demoUsers, setDemoUsers] = useState<TeamUser[]>(SAMPLE_USERS);
 
@@ -200,7 +207,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
   const addVehicle = useCallback(
     async (v: Omit<Vehicle, "id" | "createdAt">) => {
       if (!live) {
-        setDemoVehicles((prev) => [{ ...v, id: `demo-${Date.now()}`, createdAt: new Date() }, ...prev]);
+        updateDemoVehicles((prev) => [{ ...v, id: `demo-${Date.now()}`, createdAt: new Date() }, ...prev]);
         return;
       }
       await addDoc(collection(firestore(), "vehicles"), { ...v, createdAt: serverTimestamp() });
@@ -211,7 +218,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
   const updateVehicle = useCallback(
     async (id: string, patch: Partial<Omit<Vehicle, "id" | "createdAt">>) => {
       if (!live) {
-        setDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, ...patch } : v)));
+        updateDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, ...patch } : v)));
         return;
       }
       await updateDoc(doc(firestore(), "vehicles", id), { ...patch, updatedAt: serverTimestamp() });
@@ -219,10 +226,39 @@ export function DealerProvider({ children }: { children: ReactNode }) {
     [live],
   );
 
+  const setVehiclePublished = useCallback(
+    async (id: string, published: boolean) => {
+      if (!live) {
+        updateDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, published } : v)));
+        return;
+      }
+      await updateDoc(doc(firestore(), "vehicles", id), { published, updatedAt: serverTimestamp() });
+    },
+    [live],
+  );
+
+  const deleteVehicle = useCallback(
+    async (id: string) => {
+      if (!live) {
+        updateDemoVehicles((prev) => prev.filter((v) => v.id !== id));
+        return;
+      }
+      const vehicle = vehicles?.find((v) => v.id === id);
+      await deleteDoc(doc(firestore(), "vehicles", id));
+      // Best effort: remove the photos from ImageKit too (leads keep their own snapshot).
+      const fileIds = (vehicle?.imageFileIds ?? []).filter(Boolean);
+      if (fileIds.length) {
+        const token = await getIdToken();
+        if (token) await deleteFromImageKit(fileIds, token).catch(() => {});
+      }
+    },
+    [live, vehicles],
+  );
+
   const setVehicleStatus = useCallback(
     async (id: string, status: VehicleStatus) => {
       if (!live) {
-        setDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, status } : v)));
+        updateDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, status } : v)));
         return;
       }
       await updateDoc(doc(firestore(), "vehicles", id), { status });
@@ -236,7 +272,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
       if (!live) {
         setDemoLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage, updatedAt: new Date() } : l)));
         if (stage === "closed_won" && lead?.vehicleId)
-          setDemoVehicles((prev) => prev.map((v) => (v.id === lead.vehicleId ? { ...v, status: "sold" } : v)));
+          updateDemoVehicles((prev) => prev.map((v) => (v.id === lead.vehicleId ? { ...v, status: "sold" } : v)));
         return;
       }
       const db = firestore();
@@ -281,7 +317,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
   }, [router]);
 
   const value = useMemo<DealerContext>(() => {
-    const actions = { signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser };
+    const actions = { signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setVehiclePublished, deleteVehicle, setLeadStage, setLeadNotes, inviteUser };
     if (!live) {
       return {
         user: user ?? null,
@@ -306,7 +342,7 @@ export function DealerProvider({ children }: { children: ReactNode }) {
       now: new Date(),
       ...actions,
     };
-  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser]);
+  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, updateVehicle, setVehicleStatus, setVehiclePublished, deleteVehicle, setLeadStage, setLeadNotes, inviteUser]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }
