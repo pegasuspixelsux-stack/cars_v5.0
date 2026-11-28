@@ -1,75 +1,87 @@
 "use client";
 
 import Image from "next/image";
-import { BadgeCheck, MapPin, Star } from "lucide-react";
-import { formatPrice, formatRating, type Car } from "./data";
+import Link from "next/link";
+import { BadgeCheck, MapPin } from "lucide-react";
+import { ikUrl } from "@/lib/imagekit";
+import { formatMileage, formatPrice, vehicleTitle, type Car } from "./data";
 
 type Props = {
   car: Car;
   eager?: boolean;
-  onSelect: (car: Car) => void;
 };
 
-export function VehicleCard({ car, eager, onSelect }: Props) {
-  const label = `${car.name}. ${formatPrice(car.pricePerDay)} per day. Rated ${formatRating(car.rating)}. ${car.location}${
-    car.verified ? ". Verified host" : ""
-  }`;
+export function VehicleCard({ car, eager }: Props) {
+  const title = vehicleTitle(car);
+  const src = car.images[0] ?? "";
+  const remote = !src.startsWith("/");
+  const label = `${car.year} ${title}. ${formatPrice(car.price)}. ${formatMileage(car.mileage)}. ${car.location}${
+    car.verified ? ". Verificado" : ""
+  }${car.status === "reserved" ? ". Reservado" : ""}`;
 
   return (
-    <button
-      type="button"
-      onClick={() => onSelect(car)}
-      aria-haspopup="dialog"
+    <Link
+      href={`/cars/${car.id}`}
       aria-label={label}
       className="press group block w-full rounded-[18px] text-left focus-visible:outline-offset-4"
     >
       <span className="relative block aspect-[4/3] overflow-hidden rounded-[18px] bg-surface">
-        <Image
-          src={car.image}
-          alt=""
-          fill
-          sizes="(max-width: 430px) 50vw, 200px"
-          loading={eager ? "eager" : "lazy"}
-          fetchPriority={eager ? "high" : "auto"}
-          className="object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]"
-        />
-        {/* Hairline inner border keeps light photos from bleeding into the canvas */}
+        {remote ? (
+          // ImageKit delivery with f-auto/q-auto and a fixed crop box
+          // eslint-disable-next-line @next/next/no-img-element
+          <img
+            src={ikUrl(src, { w: 640, h: 480, fo: "auto" })}
+            alt=""
+            loading={eager ? "eager" : "lazy"}
+            className="absolute inset-0 size-full object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]"
+          />
+        ) : (
+          <Image
+            src={src}
+            alt=""
+            fill
+            sizes="(max-width: 639px) 50vw, (max-width: 1023px) 33vw, (max-width: 1439px) 25vw, 340px"
+            loading={eager ? "eager" : "lazy"}
+            fetchPriority={eager ? "high" : "auto"}
+            className="object-cover transition-transform duration-300 ease-out-strong group-hover:scale-[1.03]"
+          />
+        )}
         <span aria-hidden className="absolute inset-0 rounded-[18px] ring-1 ring-black/[0.05] ring-inset" />
 
-        {car.verified && (
-          <span
-            aria-hidden
-            className="absolute top-2 left-2 grid size-7 place-items-center rounded-full bg-white/90 backdrop-blur-md"
-          >
-            <BadgeCheck size={18} fill="#007AFF" stroke="#fff" strokeWidth={2.25} />
+        {car.status === "reserved" ? (
+          <span aria-hidden className="absolute top-2 left-2 rounded-full bg-[#D98C0F] px-2 py-[5px] text-[11px] leading-none font-semibold text-white">
+            Reservado
           </span>
+        ) : (
+          car.verified && (
+            <span aria-hidden className="absolute top-2 left-2 grid size-7 place-items-center rounded-full bg-white/90 backdrop-blur-md">
+              <BadgeCheck size={18} fill="#007AFF" stroke="#fff" strokeWidth={2.25} />
+            </span>
+          )
         )}
 
         <span
           aria-hidden
           className="absolute top-2 right-2 rounded-full bg-[rgba(20,20,20,0.72)] px-2 py-[5px] text-[11px] leading-none font-semibold whitespace-nowrap text-white tabular-nums backdrop-blur-md"
         >
-          {formatPrice(car.pricePerDay)} / Day
+          {formatPrice(car.price)}
         </span>
 
         <span
           aria-hidden
-          className="absolute bottom-2 left-2 flex items-center gap-1 rounded-full bg-white/90 px-2 py-[5px] text-[11.5px] leading-none font-semibold text-ink tabular-nums backdrop-blur-md"
+          className="absolute bottom-2 left-2 rounded-full bg-white/90 px-2 py-[5px] text-[11px] leading-none font-semibold whitespace-nowrap text-ink tabular-nums backdrop-blur-md"
         >
-          <Star size={11} fill="#F5A623" stroke="#F5A623" strokeWidth={1.5} />
-          {formatRating(car.rating)}
+          {car.year} · {formatMileage(car.mileage)}
         </span>
       </span>
 
       <span aria-hidden className="block px-0.5 pt-2.5 pb-1">
-        <span className="block truncate text-[15px] leading-tight font-semibold tracking-[-0.015em] text-ink">
-          {car.name}
-        </span>
-        <span className="mt-1 flex items-center gap-1 text-[12.5px] leading-tight text-muted">
+        <span className="block truncate text-[15px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[16px]">{title}</span>
+        <span className="mt-1 flex items-center gap-1 text-[12.5px] leading-tight text-muted sm:text-[13.5px]">
           <MapPin size={12} strokeWidth={2.25} className="shrink-0" />
           <span className="truncate">{car.location}</span>
         </span>
       </span>
-    </button>
+    </Link>
   );
 }

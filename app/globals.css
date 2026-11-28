@@ -21,14 +21,9 @@
 html {
   -webkit-text-size-adjust: 100%;
   -webkit-tap-highlight-color: transparent;
-  background: #e9e9ec;
-}
-
-/* Phones: the frame is full-bleed, so overscroll should stay white. */
-@media (max-width: 430px) {
-  html {
-    background: #ffffff;
-  }
+  background: #ffffff;
+  /* Avoid layout shift when a sheet locks scrolling */
+  scrollbar-gutter: stable;
 }
 
 body {

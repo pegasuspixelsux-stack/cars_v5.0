@@ -2,19 +2,19 @@
 
 import { motion } from "motion/react";
 import { useRef } from "react";
-import { CATEGORIES, type Category } from "./data";
+import { CATEGORY_FILTERS, type CategoryFilter } from "./data";
 
 type Props = {
-  value: Category;
-  onChange: (c: Category) => void;
+  value: CategoryFilter;
+  onChange: (c: CategoryFilter) => void;
 };
 
 const INDICATOR_SPRING = { type: "spring", bounce: 0.12, duration: 0.38 } as const;
 
 export function CategoryChips({ value, onChange }: Props) {
-  const refs = useRef(new Map<Category, HTMLButtonElement>());
+  const refs = useRef(new Map<CategoryFilter, HTMLButtonElement>());
 
-  function select(c: Category) {
+  function select(c: CategoryFilter) {
     onChange(c);
     const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
     refs.current.get(c)?.scrollIntoView({ block: "nearest", inline: "nearest", behavior: reduce ? "auto" : "smooth" });
@@ -24,10 +24,10 @@ export function CategoryChips({ value, onChange }: Props) {
     <motion.div
       layoutScroll
       role="group"
-      aria-label="Car categories"
-      className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5"
+      aria-label="Categorías de autos"
+      className="no-scrollbar -mx-5 flex gap-2 overflow-x-auto scroll-px-5 px-5 sm:-mx-8 sm:scroll-px-8 sm:px-8 lg:mx-0 lg:scroll-px-0 lg:px-0"
     >
-      {CATEGORIES.map((c) => {
+      {CATEGORY_FILTERS.map((c) => {
         const active = c === value;
         return (
           <button

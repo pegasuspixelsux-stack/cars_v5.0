@@ -7,7 +7,6 @@ import { VehicleCard } from "./VehicleCard";
 
 type Props = {
   cars: Car[];
-  onSelect: (car: Car) => void;
   emptyState: {
     hint: string;
     actionLabel: string;
@@ -17,7 +16,7 @@ type Props = {
 
 const ITEM_SPRING = { type: "spring", bounce: 0, duration: 0.35 } as const;
 
-export function VehicleGrid({ cars, onSelect, emptyState }: Props) {
+export function VehicleGrid({ cars, emptyState }: Props) {
   if (cars.length === 0) {
     return (
       <motion.div
@@ -29,7 +28,7 @@ export function VehicleGrid({ cars, onSelect, emptyState }: Props) {
         <span className="grid size-12 place-items-center rounded-full bg-white text-muted">
           <SearchX size={22} strokeWidth={2} aria-hidden />
         </span>
-        <p className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">No cars match</p>
+        <p className="mt-4 text-[16px] font-semibold tracking-[-0.015em] text-ink">Ningún auto coincide</p>
         <p className="mt-1 max-w-[240px] text-[14px] leading-snug text-muted">{emptyState.hint}</p>
         <button
           type="button"
@@ -43,7 +42,7 @@ export function VehicleGrid({ cars, onSelect, emptyState }: Props) {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-3 gap-y-4">
+    <ul className="grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-3 sm:gap-x-5 sm:gap-y-6 lg:grid-cols-4 lg:gap-x-6 lg:gap-y-8">
       <AnimatePresence mode="popLayout" initial={false}>
         {cars.map((car, i) => (
           <motion.li
@@ -55,7 +54,7 @@ export function VehicleGrid({ cars, onSelect, emptyState }: Props) {
             transition={ITEM_SPRING}
             className="min-w-0"
           >
-            <VehicleCard car={car} eager={i < 4} onSelect={onSelect} />
+            <VehicleCard car={car} eager={i < 4} />
           </motion.li>
         ))}
       </AnimatePresence>

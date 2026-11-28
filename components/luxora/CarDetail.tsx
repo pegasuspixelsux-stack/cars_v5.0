@@ -1,0 +1,309 @@
+"use client";
+
+import Image from "next/image";
+import Link from "next/link";
+import { MotionConfig } from "motion/react";
+import { ArrowLeft, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
+import { useRef, useState } from "react";
+import { ikUrl } from "@/lib/imagekit";
+import { formatMileage, formatPrice, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
+import { useInventory } from "@/lib/useInventory";
+import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
+import { VehicleCard } from "./VehicleCard";
+
+const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? "";
+
+export function CarDetail({ id }: { id: string }) {
+  const { vehicles, loading } = useInventory();
+  const [mode, setMode] = useState<VisitMode | null>(null);
+  const car = vehicles.find((v) => v.id === id);
+
+  if (loading) return <CarDetailSkeleton />;
+  if (!car) {
+    return (
+      <Shell>
+        <div className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
+          <h1 className="text-[22px] font-bold tracking-[-0.025em]">Este auto ya no está publicado</h1>
+          <p className="mt-1 text-[14.5px] text-muted">Puede que ya se haya vendido. Mirá nuestros otros autos a la venta.</p>
+          <Link href="/" className="press mt-5 flex h-11 items-center rounded-full bg-ink px-5 text-[14px] font-semibold text-white">
+            Ver autos
+          </Link>
+        </div>
+      </Shell>
+    );
+  }
+
+  const similar = vehicles.filter((v) => v.id !== car.id && v.category === car.category && v.status !== "sold").slice(0, 4);
+  const sold = car.status === "sold";
+
+  return (
+    <MotionConfig reducedMotion="user">
+      <Shell>
+        <div className="lg:grid lg:grid-cols-[minmax(0,1fr)_380px] lg:gap-10">
+          <div className="min-w-0">
+            <Gallery car={car} />
+
+            {/* Mobile/tablet sale header */}
+            <div className="mt-5 lg:hidden">
+              <SaleHeader car={car} />
+            </div>
+
+            <Specs car={car} />
+
+            <section aria-labelledby="about-title" className="mt-8">
+              <h2 id="about-title" className="text-[18px] font-semibold tracking-[-0.015em]">Sobre este auto</h2>
+              <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">
+                Este {vehicleTitle(car)} {car.trim} {car.year} tiene {formatMileage(car.mileage)} y pasó nuestra inspección de 150
+                puntos. Color exterior {car.exteriorColor}, interior {car.interiorColor}. Visitá nuestro showroom en {car.location} para
+                verlo en persona y hacer una prueba de manejo.
+              </p>
+            </section>
+
+            {similar.length > 0 && (
+              <section aria-labelledby="similar-title" className="mt-10">
+                <h2 id="similar-title" className="text-[18px] font-semibold tracking-[-0.015em]">También te puede interesar</h2>
+                <ul className="mt-4 grid grid-cols-2 gap-x-3 gap-y-4 sm:grid-cols-4 sm:gap-x-5">
+                  {similar.map((v) => (
+                    <li key={v.id} className="min-w-0">
+                      <VehicleCard car={v} />
+                    </li>
+                  ))}
+                </ul>
+              </section>
+            )}
+          </div>
+
+          {/* Desktop sidebar card */}
+          <aside className="hidden lg:block">
+            <div className="sticky top-24 rounded-[24px] border border-black/[0.06] bg-white p-6 shadow-[0_10px_30px_-18px_rgba(0,0,0,0.25)]">
+              <SaleHeader car={car} />
+              <div className="mt-6 flex flex-col gap-2.5">
+                <Actions car={car} sold={sold} onOpen={setMode} />
+              </div>
+              <ul className="mt-6 flex flex-col gap-2.5 border-t border-black/[0.06] pt-5 text-[13.5px] text-muted">
+                <li className="flex items-center gap-2"><ShieldCheck size={16} aria-hidden className="text-accent" /> Inspección de 150 puntos e historial verificado</li>
+                <li className="flex items-center gap-2"><CalendarDays size={16} aria-hidden className="text-accent" /> Showroom abierto de lunes a sábado, 10:00–19:00</li>
+                <li className="flex items-center gap-2"><MapPin size={16} aria-hidden className="text-accent" /> {car.location}</li>
+              </ul>
+            </div>
+          </aside>
+        </div>
+
+        {/* Mobile sticky action bar */}
+        <div className="fixed inset-x-0 bottom-0 z-30 border-t border-black/[0.06] bg-white/90 px-5 pt-3 pb-[calc(env(safe-area-inset-bottom)+12px)] backdrop-blur-xl sm:px-8 lg:hidden">
+          <div className="mx-auto flex max-w-[1200px] items-center gap-4">
+            <p className="shrink-0">
+              <span className="block text-[20px] leading-none font-bold tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</span>
+              <span className="mt-1 block text-[12px] text-muted">{VEHICLE_STATUS_LABEL[car.status]}</span>
+            </p>
+            <button
+              type="button"
+              disabled={sold}
+              onClick={() => setMode("visit")}
+              className="press h-[52px] flex-1 rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#C7C7CC]"
+            >
+              {sold ? "Vendido" : "Agendar visita"}
+            </button>
+          </div>
+        </div>
+
+        <ScheduleVisitSheet car={car} mode={mode} onClose={() => setMode(null)} />
+      </Shell>
+    </MotionConfig>
+  );
+}
+
+function Shell({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="min-h-dvh bg-white">
+      <header className="sticky top-0 z-40 border-b border-black/[0.06] bg-white/85 backdrop-blur-[12px]">
+        <div className="mx-auto flex h-16 max-w-[1200px] items-center justify-between px-3 sm:px-6 lg:px-8">
+          <Link href="/" className="press flex h-11 items-center gap-1.5 rounded-full px-3 text-[14.5px] font-medium hover:bg-surface">
+            <ArrowLeft size={18} aria-hidden /> Autos a la venta
+          </Link>
+          <Link href="/" className="flex h-11 items-center px-2 text-[17px] font-extrabold tracking-[0.08em]">LUXORA</Link>
+        </div>
+      </header>
+      <main className="mx-auto max-w-[1200px] px-5 pt-4 pb-[calc(env(safe-area-inset-bottom)+120px)] sm:px-8 sm:pt-6 lg:px-10 lg:pb-16">{children}</main>
+    </div>
+  );
+}
+
+function SaleHeader({ car }: { car: Vehicle }) {
+  const tone =
+    car.status === "available" ? "bg-[#2563EB]/10 text-[#1D4ED8]" : car.status === "reserved" ? "bg-[#D98C0F]/12 text-[#9A5F00]" : "bg-[#16A34A]/10 text-[#15803D]";
+  return (
+    <div>
+      <div className="flex flex-wrap items-center gap-2">
+        <span className={`inline-flex h-6 items-center gap-1.5 rounded-full px-2.5 text-[12px] font-semibold ${tone}`}>
+          <span aria-hidden className="size-1.5 rounded-full bg-current" />
+          {VEHICLE_STATUS_LABEL[car.status]}
+        </span>
+        {car.verified && (
+          <span className="inline-flex h-6 items-center gap-1 rounded-full bg-accent/10 pr-2.5 pl-1.5 text-[12px] font-semibold text-accent">
+            <BadgeCheck size={15} fill="#007AFF" stroke="#fff" strokeWidth={2.25} aria-hidden /> Verificado
+          </span>
+        )}
+      </div>
+      <p className="mt-3 text-[13.5px] font-medium text-muted tabular-nums">
+        {car.year} · {car.make}
+      </p>
+      <h1 className="mt-0.5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.025em] sm:text-[32px]">
+        {car.model} <span className="font-semibold text-muted">{car.trim}</span>
+      </h1>
+      <p className="mt-3 text-[30px] leading-none font-bold tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</p>
+      <p className="mt-1.5 text-[13px] text-muted">Precio de venta · sin impuestos ni empadronamiento</p>
+    </div>
+  );
+}
+
+function Actions({ car, sold, onOpen }: { car: Vehicle; sold: boolean; onOpen: (m: VisitMode) => void }) {
+  const waText = encodeURIComponent(`Hola, me interesa el ${vehicleTitle(car)} ${car.year} (${car.stockNumber}).`);
+  return (
+    <>
+      <button
+        type="button"
+        disabled={sold}
+        onClick={() => onOpen("visit")}
+        className="press h-[52px] rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#C7C7CC]"
+      >
+        {sold ? "Este auto ya se vendió" : "Agendar visita"}
+      </button>
+      {!sold && (
+        <button type="button" onClick={() => onOpen("inquiry")} className="press h-12 rounded-[16px] bg-surface text-[15px] font-semibold text-ink">
+          Consultar por este auto
+        </button>
+      )}
+      {!sold && WHATSAPP && (
+        <a
+          href={`https://wa.me/${WHATSAPP}?text=${waText}`}
+          target="_blank"
+          rel="noopener noreferrer"
+          className="press flex h-12 items-center justify-center gap-2 rounded-[16px] text-[15px] font-semibold text-[#128C7E] hover:bg-[#25D366]/10"
+        >
+          <MessageCircle size={18} aria-hidden /> Escribinos por WhatsApp
+        </a>
+      )}
+    </>
+  );
+}
+
+function Specs({ car }: { car: Vehicle }) {
+  const rows: [string, string][] = [
+    ["Kilometraje", formatMileage(car.mileage)],
+    ["Año", String(car.year)],
+    ["Motor", car.engine],
+    ["Potencia", car.horsepower ? `${car.horsepower} HP` : "—"],
+    ["Transmisión", car.transmission],
+    ["Tracción", car.drivetrain],
+    ["Combustible", car.fuel],
+    ["Exterior", car.exteriorColor],
+    ["Interior", car.interiorColor],
+    ["VIN", car.vin || "—"],
+    ["N.º de stock", car.stockNumber],
+    ["Ubicación", car.location],
+  ];
+  return (
+    <section aria-labelledby="specs-title" className="mt-8">
+      <h2 id="specs-title" className="text-[18px] font-semibold tracking-[-0.015em]">Ficha técnica</h2>
+      <dl className="mt-3 grid grid-cols-2 overflow-hidden rounded-[18px] border border-black/[0.06] sm:grid-cols-3">
+        {rows.map(([label, value]) => (
+          <div key={label} className="-mt-px -ml-px border-t border-l border-black/[0.06] px-4 py-3">
+            <dt className="text-[12px] font-medium text-muted">{label}</dt>
+            <dd className={`mt-0.5 truncate text-[14.5px] font-semibold tabular-nums ${label === "VIN" ? "font-mono text-[13px] tracking-tight" : ""}`} title={value}>
+              {value}
+            </dd>
+          </div>
+        ))}
+      </dl>
+    </section>
+  );
+}
+
+function Gallery({ car }: { car: Vehicle }) {
+  const images = car.images.length ? car.images : [""];
+  const scroller = useRef<HTMLDivElement>(null);
+  const [index, setIndex] = useState(0);
+  const title = `${car.year} ${vehicleTitle(car)}`;
+
+  function go(i: number) {
+    const el = scroller.current;
+    if (!el) return;
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    el.scrollTo({ left: i * el.clientWidth, behavior: reduce ? "auto" : "smooth" });
+  }
+
+  return (
+    <section aria-label="Fotos" aria-roledescription="carrusel">
+      <div className="relative overflow-hidden rounded-[22px] bg-surface">
+        <div
+          ref={scroller}
+          onScroll={(e) => setIndex(Math.round(e.currentTarget.scrollLeft / e.currentTarget.clientWidth))}
+          className="no-scrollbar flex aspect-[4/3] snap-x snap-mandatory overflow-x-auto sm:aspect-[16/10]"
+        >
+          {images.map((src, i) => (
+            <div key={`${src}-${i}`} className="relative h-full w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${images.length}`}>
+              {src.startsWith("/") ? (
+                <Image src={src} alt={i === 0 ? title : `${title} — foto ${i + 1}`} fill preload={i === 0} sizes="(max-width: 1023px) 100vw, 780px" className="object-cover" />
+              ) : src ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={`${title} — foto ${i + 1}`} className="size-full object-cover" />
+              ) : null}
+            </div>
+          ))}
+        </div>
+        <span aria-hidden className="pointer-events-none absolute inset-0 rounded-[22px] ring-1 ring-black/[0.05] ring-inset" />
+
+        {images.length > 1 && (
+          <>
+            <button type="button" onClick={() => go(Math.max(0, index - 1))} disabled={index === 0} aria-label="Foto anterior" className="press absolute top-1/2 left-2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow disabled:opacity-0 sm:grid">
+              <ChevronLeft size={20} aria-hidden />
+            </button>
+            <button type="button" onClick={() => go(Math.min(images.length - 1, index + 1))} disabled={index === images.length - 1} aria-label="Foto siguiente" className="press absolute top-1/2 right-2 hidden size-11 -translate-y-1/2 place-items-center rounded-full bg-white/90 shadow disabled:opacity-0 sm:grid">
+              <ChevronRight size={20} aria-hidden />
+            </button>
+            <span className="absolute right-3 bottom-3 rounded-full bg-black/60 px-2 py-1 text-[11.5px] font-semibold text-white tabular-nums backdrop-blur-md">
+              {index + 1} / {images.length}
+            </span>
+          </>
+        )}
+      </div>
+
+      {images.length > 1 && (
+        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto" role="tablist" aria-label="Elegir foto">
+          {images.map((src, i) => (
+            <button
+              key={`${src}-${i}`}
+              type="button"
+              role="tab"
+              aria-selected={i === index}
+              aria-label={`Foto ${i + 1}`}
+              onClick={() => go(i)}
+              className={`relative h-14 w-[76px] shrink-0 overflow-hidden rounded-[10px] transition-opacity duration-150 ${i === index ? "ring-2 ring-ink" : "opacity-60 hover:opacity-100"}`}
+            >
+              {src.startsWith("/") ? (
+                <Image src={src} alt="" fill sizes="76px" className="object-cover" />
+              ) : (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img src={ikUrl(src, { w: 152, h: 112, fo: "auto" })} alt="" className="size-full object-cover" />
+              )}
+            </button>
+          ))}
+        </div>
+      )}
+    </section>
+  );
+}
+
+export function CarDetailSkeleton() {
+  return (
+    <div className="min-h-dvh bg-white">
+      <div className="h-16 border-b border-black/[0.06]" />
+      <div className="mx-auto max-w-[1200px] px-5 pt-4 sm:px-8 lg:px-10">
+        <div className="aspect-[4/3] animate-pulse rounded-[22px] bg-surface motion-reduce:animate-none sm:aspect-[16/10] lg:w-[calc(100%-420px)]" />
+        <div className="mt-5 h-8 w-2/3 animate-pulse rounded-[8px] bg-surface motion-reduce:animate-none" />
+        <div className="mt-3 h-8 w-1/3 animate-pulse rounded-[8px] bg-surface motion-reduce:animate-none" />
+      </div>
+    </div>
+  );
+}

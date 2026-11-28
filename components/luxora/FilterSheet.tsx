@@ -4,7 +4,7 @@ import { motion } from "motion/react";
 import { BadgeCheck } from "lucide-react";
 import { useState } from "react";
 import { Sheet } from "./Sheet";
-import { DEFAULT_FILTERS, PRICE_MAX, PRICE_MIN, formatPrice, type Filters } from "./data";
+import { DEFAULT_FILTERS, PRICE_MAX, PRICE_MIN, PRICE_STEP, formatPrice, type Filters } from "./data";
 
 type Props = {
   open: boolean;
@@ -15,16 +15,15 @@ type Props = {
   countFor: (f: Filters) => number;
 };
 
-const RATING_OPTIONS: { label: string; value: number | null }[] = [
-  { label: "Any", value: null },
-  { label: "4.5+", value: 4.5 },
-  { label: "4.7+", value: 4.7 },
-  { label: "4.8+", value: 4.8 },
+const YEAR_OPTIONS: { label: string; value: number | null }[] = [
+  { label: "Todos", value: null },
+  { label: "2024+", value: 2024 },
+  { label: "2025", value: 2025 },
 ];
 
 export function FilterSheet({ open, onClose, value, onApply, countFor }: Props) {
   return (
-    <Sheet open={open} onClose={onClose} title="Filters">
+    <Sheet open={open} onClose={onClose} title="Filtros">
       {/* Keyed body so each open starts from the applied filters */}
       <FilterBody key={String(open)} value={value} onApply={onApply} countFor={countFor} />
     </Sheet>
@@ -38,14 +37,14 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
 
   return (
     <div className="flex flex-col gap-7 pt-2">
-      {/* Max daily price */}
+      {/* Precio máximo */}
       <section aria-labelledby="price-label">
         <div className="flex items-baseline justify-between">
           <h3 id="price-label" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-            Max daily price
+            Precio máximo
           </h3>
           <output htmlFor="max-price" className="text-[15px] font-medium text-muted tabular-nums">
-            {draft.maxPrice === null ? "Any price" : `${formatPrice(draft.maxPrice)} / Day`}
+            {draft.maxPrice === null ? "Cualquier precio" : `Hasta ${formatPrice(draft.maxPrice)}`}
           </output>
         </div>
         <input
@@ -53,10 +52,10 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
           type="range"
           min={PRICE_MIN}
           max={PRICE_MAX}
-          step={10}
+          step={PRICE_STEP}
           value={sliderValue}
           aria-labelledby="price-label"
-          aria-valuetext={draft.maxPrice === null ? "Any price" : `${draft.maxPrice} dollars per day`}
+          aria-valuetext={draft.maxPrice === null ? "Cualquier precio" : `Hasta ${draft.maxPrice} dólares`}
           onChange={(e) => {
             const n = Number(e.target.value);
             setDraft((d) => ({ ...d, maxPrice: n >= PRICE_MAX ? null : n }));
@@ -69,26 +68,26 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
         </div>
       </section>
 
-      {/* Minimum rating — segmented control */}
-      <section aria-labelledby="rating-label">
-        <h3 id="rating-label" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
-          Minimum rating
+      {/* Año del modelo — segmented control */}
+      <section aria-labelledby="year-label">
+        <h3 id="year-label" className="text-[15px] font-semibold tracking-[-0.01em] text-ink">
+          Año del modelo
         </h3>
-        <div role="radiogroup" aria-labelledby="rating-label" className="mt-3 grid grid-cols-4 rounded-[14px] bg-surface p-1">
-          {RATING_OPTIONS.map((opt) => {
-            const active = draft.minRating === opt.value;
+        <div role="radiogroup" aria-labelledby="year-label" className="mt-3 grid grid-cols-3 rounded-[14px] bg-surface p-1">
+          {YEAR_OPTIONS.map((opt) => {
+            const active = draft.minYear === opt.value;
             return (
               <button
                 key={opt.label}
                 type="button"
                 role="radio"
                 aria-checked={active}
-                onClick={() => setDraft((d) => ({ ...d, minRating: opt.value }))}
+                onClick={() => setDraft((d) => ({ ...d, minYear: opt.value }))}
                 className="relative h-11 rounded-[10px] text-[14px] font-semibold tabular-nums text-ink"
               >
                 {active && (
                   <motion.span
-                    layoutId="rating-segment"
+                    layoutId="year-segment"
                     aria-hidden
                     className="absolute inset-0 rounded-[10px] bg-white shadow-[0_1px_3px_rgba(0,0,0,0.12),0_0_0_0.5px_rgba(0,0,0,0.04)]"
                     transition={{ type: "spring", bounce: 0.1, duration: 0.32 }}
@@ -113,8 +112,8 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
           <BadgeCheck size={20} fill="#007AFF" stroke="#fff" strokeWidth={2.25} aria-hidden />
         </span>
         <span className="min-w-0 flex-1">
-          <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">Verified only</span>
-          <span className="block text-[13px] text-muted">Inspected cars from trusted hosts</span>
+          <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">Solo verificados</span>
+          <span className="block text-[13px] text-muted">Autos inspeccionados y con historial verificado</span>
         </span>
         <span
           aria-hidden
@@ -136,7 +135,7 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
           onClick={() => setDraft(DEFAULT_FILTERS)}
           className="press h-12 rounded-[14px] bg-surface px-5 text-[15px] font-semibold text-ink"
         >
-          Reset
+          Restablecer
         </button>
         <button
           type="button"
@@ -144,7 +143,7 @@ function FilterBody({ value, onApply, countFor }: Omit<Props, "open" | "onClose"
           disabled={count === 0}
           className="press h-12 flex-1 rounded-[14px] bg-ink text-[15px] font-semibold text-white tabular-nums disabled:bg-[#C7C7CC]"
         >
-          {count === 0 ? "No cars match" : `Show ${count} ${count === 1 ? "car" : "cars"}`}
+          {count === 0 ? "Ningún auto coincide" : `Ver ${count} ${count === 1 ? "auto" : "autos"}`}
         </button>
       </div>
     </div>

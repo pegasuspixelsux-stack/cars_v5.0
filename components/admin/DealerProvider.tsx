@@ -1,0 +1,300 @@
+"use client";
+
+import {
+  addDoc,
+  collection,
+  doc,
+  getCountFromServer,
+  onSnapshot,
+  orderBy,
+  query,
+  serverTimestamp,
+  Timestamp,
+  updateDoc,
+  writeBatch,
+  type DocumentData,
+} from "firebase/firestore";
+import { useRouter } from "next/navigation";
+import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from "react";
+import { signOut as authSignOut, watchUser, type AuthUser } from "@/lib/auth";
+import { firestore, isFirebaseConfigured } from "@/lib/firebase";
+import { SAMPLE_NOW, SAMPLE_VEHICLES, type Vehicle, type VehicleStatus } from "@/lib/inventory";
+import { LEAD_STAGES, readDemoLeads, SAMPLE_LEADS, type Lead, type LeadStage } from "@/lib/leads";
+import { SAMPLE_USERS, type TeamUser } from "./data";
+
+type LoadState = "loading" | "ready" | "error";
+
+type DealerContext = {
+  user: AuthUser | null;
+  /** "demo" = bundled sample data (editable in memory); "firestore" = live collections. */
+  source: "demo" | "firestore";
+  state: LoadState;
+  error: string | null;
+  vehicles: Vehicle[];
+  leads: Lead[];
+  users: TeamUser[];
+  /** Reference "now" for relative dates (fixed in demo mode for determinism). */
+  now: Date;
+  signOut: () => Promise<void>;
+  seedSampleData: () => Promise<"seeded" | "skipped">;
+  addVehicle: (v: Omit<Vehicle, "id" | "createdAt">) => Promise<void>;
+  setVehicleStatus: (id: string, status: VehicleStatus) => Promise<void>;
+  setLeadStage: (id: string, stage: LeadStage) => Promise<void>;
+  setLeadNotes: (id: string, notes: string) => Promise<void>;
+  inviteUser: (u: Pick<TeamUser, "name" | "email" | "role">) => Promise<void>;
+};
+
+const Ctx = createContext<DealerContext | null>(null);
+
+export function useDealer() {
+  const ctx = useContext(Ctx);
+  if (!ctx) throw new Error("useDealer must be used inside <DealerProvider>");
+  return ctx;
+}
+
+// ── Firestore converters ────────────────────────────────────────────────────
+function toDate(v: unknown): Date {
+  if (v instanceof Timestamp) return v.toDate();
+  if (v instanceof Date) return v;
+  return new Date(typeof v === "string" || typeof v === "number" ? v : Date.now());
+}
+
+const str = (v: unknown) => (typeof v === "string" ? v : "");
+const num = (v: unknown) => (typeof v === "number" ? v : Number(v) || 0);
+
+export function toVehicle(id: string, d: DocumentData): Vehicle {
+  return {
+    id,
+    make: str(d.make),
+    model: str(d.model),
+    trim: str(d.trim),
+    year: num(d.year),
+    category: d.category,
+    price: num(d.price),
+    mileage: num(d.mileage),
+    engine: str(d.engine),
+    horsepower: num(d.horsepower),
+    transmission: str(d.transmission),
+    drivetrain: str(d.drivetrain),
+    fuel: str(d.fuel),
+    exteriorColor: str(d.exteriorColor),
+    interiorColor: str(d.interiorColor),
+    vin: str(d.vin),
+    stockNumber: str(d.stockNumber),
+    status: d.status === "sold" ? "sold" : d.status === "reserved" ? "reserved" : "available",
+    verified: Boolean(d.verified),
+    location: typeof d.location === "string" && d.location ? d.location : "Uruguay",
+    images: Array.isArray(d.images) ? d.images.filter((x: unknown) => typeof x === "string") : [],
+    imageFileIds: Array.isArray(d.imageFileIds) ? d.imageFileIds : [],
+    createdAt: toDate(d.createdAt),
+  };
+}
+
+function toLead(id: string, d: DocumentData): Lead {
+  const stage: LeadStage = LEAD_STAGES.includes(d.stage) ? d.stage : "new_lead";
+  return {
+    id,
+    customerName: str(d.customerName),
+    phone: str(d.phone),
+    email: str(d.email),
+    vehicleId: str(d.vehicleId),
+    vehicleTitle: str(d.vehicleTitle),
+    vehiclePrice: num(d.vehiclePrice),
+    vehicleImage: str(d.vehicleImage),
+    stage,
+    appointmentDate: d.appointmentDate ? toDate(d.appointmentDate) : null,
+    appointmentSlot: d.appointmentSlot ?? null,
+    message: str(d.message),
+    notes: str(d.notes),
+    createdAt: toDate(d.createdAt),
+    updatedAt: toDate(d.updatedAt ?? d.createdAt),
+  };
+}
+
+function toUser(id: string, d: DocumentData): TeamUser {
+  return {
+    id,
+    name: str(d.name),
+    email: str(d.email),
+    role: ["owner", "admin", "sales", "viewer"].includes(d.role) ? d.role : "viewer",
+    status: d.status === "active" ? "active" : "invited",
+    photoUrl: d.photoUrl ?? null,
+    lastActiveAt: d.lastActiveAt ? toDate(d.lastActiveAt) : null,
+    createdAt: toDate(d.createdAt),
+  };
+}
+
+const ts = (d: Date | null) => (d ? Timestamp.fromDate(d) : null);
+
+// ── Provider ────────────────────────────────────────────────────────────────
+export function DealerProvider({ children }: { children: ReactNode }) {
+  const router = useRouter();
+  const [user, setUser] = useState<AuthUser | null | undefined>(undefined);
+
+  // Live collections
+  const [vehicles, setVehicles] = useState<Vehicle[] | null>(null);
+  const [leads, setLeads] = useState<Lead[] | null>(null);
+  const [users, setUsers] = useState<TeamUser[] | null>(null);
+  const [error, setError] = useState<string | null>(null);
+
+  // Demo collections (editable in memory; storefront leads from this browser merged in)
+  const [demoVehicles, setDemoVehicles] = useState<Vehicle[]>(SAMPLE_VEHICLES);
+  const [demoLeads, setDemoLeads] = useState<Lead[]>(SAMPLE_LEADS);
+  const [demoUsers, setDemoUsers] = useState<TeamUser[]>(SAMPLE_USERS);
+
+  useEffect(() => watchUser(setUser), []);
+  useEffect(() => {
+    if (user === null) router.replace(`/login?next=${encodeURIComponent(location.pathname)}`);
+  }, [user, router]);
+
+  // Merge leads submitted on the storefront (demo mode) once on mount.
+  // Runs after hydration (localStorage isn't available during SSR), so server and client markup match.
+  useEffect(() => {
+    const web = readDemoLeads();
+    // eslint-disable-next-line react-hooks/set-state-in-effect
+    if (web.length) setDemoLeads((prev) => [...web.filter((w) => !prev.some((p) => p.id === w.id)), ...prev]);
+  }, []);
+
+  const live = isFirebaseConfigured && !!user && !user.demo;
+
+  useEffect(() => {
+    if (!live) return;
+    const db = firestore();
+    const onErr = (e: Error) => setError(e.message || "No se pudieron cargar los datos.");
+    const subs = [
+      onSnapshot(query(collection(db, "vehicles"), orderBy("createdAt", "desc")), (s) => setVehicles(s.docs.map((d) => toVehicle(d.id, d.data()))), onErr),
+      onSnapshot(query(collection(db, "leads"), orderBy("createdAt", "desc")), (s) => setLeads(s.docs.map((d) => toLead(d.id, d.data()))), onErr),
+      onSnapshot(query(collection(db, "users"), orderBy("createdAt", "desc")), (s) => setUsers(s.docs.map((d) => toUser(d.id, d.data()))), onErr),
+    ];
+    return () => subs.forEach((u) => u());
+  }, [live]);
+
+  const seedSampleData = useCallback(async () => {
+    if (!live) return "skipped" as const;
+    const db = firestore();
+    // Non-destructive: only seed collections that are completely empty.
+    const [vc, lc, uc] = await Promise.all(["vehicles", "leads", "users"].map((c) => getCountFromServer(collection(db, c))));
+    const batch = writeBatch(db);
+    let writes = 0;
+    if (vc.data().count === 0)
+      for (const { id, createdAt, ...v } of SAMPLE_VEHICLES) {
+        batch.set(doc(db, "vehicles", id), { ...v, createdAt: ts(createdAt) });
+        writes++;
+      }
+    if (lc.data().count === 0)
+      for (const { id, createdAt, updatedAt, appointmentDate, ...l } of SAMPLE_LEADS) {
+        batch.set(doc(db, "leads", id), { ...l, appointmentDate: ts(appointmentDate), createdAt: ts(createdAt), updatedAt: ts(updatedAt) });
+        writes++;
+      }
+    if (uc.data().count === 0)
+      for (const { id, createdAt, lastActiveAt, ...u } of SAMPLE_USERS) {
+        batch.set(doc(db, "users", id), { ...u, createdAt: ts(createdAt), lastActiveAt: ts(lastActiveAt) });
+        writes++;
+      }
+    if (writes === 0) return "skipped" as const;
+    await batch.commit();
+    return "seeded" as const;
+  }, [live]);
+
+  const addVehicle = useCallback(
+    async (v: Omit<Vehicle, "id" | "createdAt">) => {
+      if (!live) {
+        setDemoVehicles((prev) => [{ ...v, id: `demo-${Date.now()}`, createdAt: new Date() }, ...prev]);
+        return;
+      }
+      await addDoc(collection(firestore(), "vehicles"), { ...v, createdAt: serverTimestamp() });
+    },
+    [live],
+  );
+
+  const setVehicleStatus = useCallback(
+    async (id: string, status: VehicleStatus) => {
+      if (!live) {
+        setDemoVehicles((prev) => prev.map((v) => (v.id === id ? { ...v, status } : v)));
+        return;
+      }
+      await updateDoc(doc(firestore(), "vehicles", id), { status });
+    },
+    [live],
+  );
+
+  const setLeadStage = useCallback(
+    async (id: string, stage: LeadStage) => {
+      const lead = (live ? leads : demoLeads)?.find((l) => l.id === id);
+      if (!live) {
+        setDemoLeads((prev) => prev.map((l) => (l.id === id ? { ...l, stage, updatedAt: new Date() } : l)));
+        if (stage === "closed_won" && lead?.vehicleId)
+          setDemoVehicles((prev) => prev.map((v) => (v.id === lead.vehicleId ? { ...v, status: "sold" } : v)));
+        return;
+      }
+      const db = firestore();
+      const batch = writeBatch(db);
+      batch.update(doc(db, "leads", id), { stage, updatedAt: serverTimestamp() });
+      // Closing a deal marks the vehicle sold.
+      if (stage === "closed_won" && lead?.vehicleId) batch.update(doc(db, "vehicles", lead.vehicleId), { status: "sold" });
+      await batch.commit();
+    },
+    [live, leads, demoLeads],
+  );
+
+  const setLeadNotes = useCallback(
+    async (id: string, notes: string) => {
+      if (!live) {
+        setDemoLeads((prev) => prev.map((l) => (l.id === id ? { ...l, notes, updatedAt: new Date() } : l)));
+        return;
+      }
+      await updateDoc(doc(firestore(), "leads", id), { notes, updatedAt: serverTimestamp() });
+    },
+    [live],
+  );
+
+  const inviteUser = useCallback(
+    async (u: Pick<TeamUser, "name" | "email" | "role">) => {
+      const email = u.email.trim().toLowerCase();
+      const existing = live ? (users ?? []) : demoUsers;
+      if (existing.some((x) => x.email.toLowerCase() === email)) throw new Error("Ese email ya está en el equipo.");
+      const record = { name: u.name, email, role: u.role, status: "invited" as const, photoUrl: null, lastActiveAt: null };
+      if (!live) {
+        setDemoUsers((prev) => [{ ...record, id: `demo-${Date.now()}`, createdAt: new Date() }, ...prev]);
+        return;
+      }
+      await addDoc(collection(firestore(), "users"), { ...record, createdAt: serverTimestamp() });
+    },
+    [live, users, demoUsers],
+  );
+
+  const signOut = useCallback(async () => {
+    await authSignOut();
+    router.replace("/login");
+  }, [router]);
+
+  const value = useMemo<DealerContext>(() => {
+    const actions = { signOut, seedSampleData, addVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser };
+    if (!live) {
+      return {
+        user: user ?? null,
+        source: "demo",
+        state: user === undefined ? "loading" : "ready",
+        error: null,
+        vehicles: demoVehicles,
+        leads: demoLeads,
+        users: demoUsers,
+        now: SAMPLE_NOW,
+        ...actions,
+      };
+    }
+    return {
+      user: user ?? null,
+      source: "firestore",
+      state: error ? "error" : vehicles && leads && users ? "ready" : "loading",
+      error,
+      vehicles: vehicles ?? [],
+      leads: leads ?? [],
+      users: users ?? [],
+      now: new Date(),
+      ...actions,
+    };
+  }, [live, user, vehicles, leads, users, demoVehicles, demoLeads, demoUsers, error, signOut, seedSampleData, addVehicle, setVehicleStatus, setLeadStage, setLeadNotes, inviteUser]);
+
+  return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
+}

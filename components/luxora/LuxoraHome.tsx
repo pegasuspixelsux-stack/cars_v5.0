@@ -1,20 +1,22 @@
 "use client";
 
-import { MotionConfig, motion } from "motion/react";
+import { MotionConfig } from "motion/react";
 import { HeroBanner } from "./HeroBanner";
+import { SiteFooter } from "./SiteFooter";
 import { BellRing, Check, MapPin, Sparkles } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
-  CARS,
   CATEGORIES,
   DEFAULT_FILTERS,
-  LOCATIONS,
   activeFilterCount,
   matchesFilters,
   matchesQuery,
-  type Car,
-  type Category,
+  type CategoryFilter,
+  ALL_CARS,
+  mixByCategory,
+  HOME_LIMIT,
+  inCategory,
   type Filters,
   type Location,
 } from "./data";
@@ -23,59 +25,65 @@ import { FloatingBottomNav, TABS, type Tab } from "./FloatingBottomNav";
 import { SearchFilterBar } from "./SearchFilterBar";
 import { Sheet } from "./Sheet";
 import { TopHeader } from "./TopHeader";
-import { VehicleDetailSheet } from "./VehicleDetailSheet";
+import { MyVisits } from "./MyVisits";
+import { useInventory } from "@/lib/useInventory";
+import { DEFAULT_LOCATION, useLocations } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
 
 type OpenSheet = "filters" | "location" | "notifications" | null;
 
 const NOTIFICATIONS = [
-  { id: 1, title: "Weekend offer", body: "15% off all Sports Cars booked for Saturday pickup.", time: "2h" },
-  { id: 2, title: "New in Kakkanad", body: "A Range Rover Autobiography is now available near you.", time: "1d" },
+  { id: 1, title: "Fin de semana en el showroom", body: "Probá cualquier deportivo este sábado: agendá una visita para reservar tu horario.", time: "2 h" },
+  { id: 2, title: "Recién llegado a Argentina", body: "Un Range Rover Autobiography 2025 ya está a la venta en nuestro showroom de Buenos Aires.", time: "1 d" },
 ];
 
 export function LuxoraHome() {
   const [tab, setTab] = useState<Tab>("home");
-  const [category, setCategory] = useState<Category>("Luxury Cars");
+  const [category, setCategory] = useState<CategoryFilter>(ALL_CARS);
+  const [expandedFor, setExpandedFor] = useState<CategoryFilter | null>(null);
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
-  const [location, setLocation] = useState<Location>("Kochi, Kerala");
+  const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
+  const { locations } = useLocations();
   const [sheet, setSheet] = useState<OpenSheet>(null);
-  const [selected, setSelected] = useState<Car | null>(null);
-  const [favorites, setFavorites] = useState<ReadonlySet<string>>(() => new Set());
+  const { vehicles } = useInventory();
+  // Sold cars stay in the dashboard but are not listed on the storefront.
+  const forSale = useMemo(() => mixByCategory(vehicles.filter((v) => v.status !== "sold")), [vehicles]);
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
 
   const closeSheet = useCallback(() => setSheet(null), []);
-  const closeDetail = useCallback(() => setSelected(null), []);
 
   const countFor = useCallback(
-    (f: Filters, cat: Category = category) =>
-      CARS.filter((c) => c.category === cat && matchesQuery(c, query) && matchesFilters(c, f)).length,
-    [category, query],
+    (f: Filters, cat: CategoryFilter = category) =>
+      forSale.filter((c) => inCategory(c, cat) && matchesQuery(c, query) && matchesFilters(c, f)).length,
+    [category, query, forSale],
   );
 
   // Cars in the chosen area surface first ("Nearby"), otherwise source order.
   const visible = useMemo(
     () =>
-      CARS.filter((c) => c.category === category && matchesQuery(c, query) && matchesFilters(c, filters)).sort(
-        (a, b) => Number(b.location === location) - Number(a.location === location),
-      ),
-    [category, query, filters, location],
+      forSale
+        .filter((c) => inCategory(c, category) && matchesQuery(c, query) && matchesFilters(c, filters))
+        .sort((a, b) => Number(b.location === location) - Number(a.location === location)),
+    [forSale, category, query, filters, location],
   );
 
   const filterCount = activeFilterCount(filters);
+  const expanded = expandedFor === category;
+  const shown = expanded ? visible : visible.slice(0, HOME_LIMIT);
 
   const emptyState = useMemo(() => {
     const elsewhere = CATEGORIES.find((cat) => cat !== category && countFor(filters, cat) > 0);
     if (elsewhere) {
       return {
-        hint: `Nothing in ${category} for these settings, but ${elsewhere} has matches.`,
-        actionLabel: `Show ${elsewhere}`,
+        hint: `No hay resultados en ${category} con estos filtros, pero sí en ${elsewhere}.`,
+        actionLabel: `Ver ${elsewhere}`,
         onAction: () => setCategory(elsewhere),
       };
     }
     return {
-      hint: "Try a different search or loosen your filters.",
-      actionLabel: "Clear search & filters",
+      hint: "Probá con otra búsqueda o ajustá los filtros.",
+      actionLabel: "Borrar búsqueda y filtros",
       onAction: () => {
         setQuery("");
         setFilters(DEFAULT_FILTERS);
@@ -85,11 +93,11 @@ export function LuxoraHome() {
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh sm:flex sm:items-center sm:justify-center sm:p-6">
-        {/* Device frame: full-bleed on phones, a 430px card on larger screens */}
-        <div className="relative mx-auto min-h-dvh w-full max-w-[430px] bg-white sm:h-[min(932px,calc(100dvh-48px))] sm:min-h-0 sm:overflow-hidden sm:rounded-[40px] sm:shadow-[0_0_0_1px_rgba(0,0,0,0.05),0_40px_80px_-30px_rgba(0,0,0,0.35)]">
-          <motion.div data-scroll-root layoutScroll className="no-scrollbar sm:h-full sm:overflow-y-auto">
-            <main className="px-5 pb-[calc(env(safe-area-inset-bottom)+112px)]">
+      <div className="min-h-dvh bg-white">
+        {/* Same single-column layout at every size; the column widens on tablet/desktop */}
+        <div className="relative mx-auto w-full max-w-[1440px]">
+          <div>
+            <main className="px-5 pb-[calc(env(safe-area-inset-bottom)+112px)] sm:px-8 sm:pb-32 lg:px-10 lg:pb-16">
               <TopHeader
                 location={location}
                 unreadCount={unread}
@@ -103,57 +111,84 @@ export function LuxoraHome() {
 
               {tab === "home" ? (
                 <>
-                  <section aria-labelledby="hero-title" className="mt-6">
-                    <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase">
+                  <section aria-labelledby="hero-title" className="mt-6 sm:mt-8">
+                    <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase sm:text-[13px]">
                       Luxora · Drive Luxury
                     </p>
                     <h1
                       id="hero-title"
-                      className="mt-1.5 text-[28px] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink"
+                      className="mt-1.5 text-[28px] leading-[1.15] font-extrabold tracking-[-0.025em] text-ink sm:text-[34px] lg:text-[40px]"
                     >
-                      Discover Your Next Car
+                      Descubrí tu próximo auto
                     </h1>
                   </section>
 
-                  <HeroBanner
-                    onBrowse={() => {
-                      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
-                      document
-                        .getElementById("results-title")
-                        ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
-                    }}
-                  />
+                  <HeroBanner location={location} onBrowse={scrollToResults} />
 
-                  <div className="mt-5">
-                    <SearchFilterBar
-                      query={query}
-                      onQueryChange={setQuery}
-                      activeFilters={filterCount}
-                      onFilterClick={() => setSheet("filters")}
-                    />
+                  {/* Desktop: search takes half the row, category pills share the other half */}
+                  <div className="mt-5 sm:mt-6 lg:flex lg:items-center lg:gap-6">
+                    <div className="lg:w-1/2 lg:shrink-0">
+                      <SearchFilterBar
+                        query={query}
+                        onQueryChange={setQuery}
+                        activeFilters={filterCount}
+                        onFilterClick={() => setSheet("filters")}
+                      />
+                    </div>
+
+                    <div className="mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
+                      <CategoryChips value={category} onChange={setCategory} />
+                    </div>
                   </div>
 
-                  <div className="mt-3">
-                    <CategoryChips value={category} onChange={setCategory} />
-                  </div>
-
-                  <section aria-labelledby="results-title" className="mt-4">
-                    <div className="mb-3 flex items-baseline justify-between">
-                      <h2 id="results-title" className="text-[18px] font-semibold tracking-[-0.015em] text-ink">
-                        Nearby {category}
+                  <section aria-labelledby="results-title" className="mt-4 scroll-mt-4 sm:mt-6">
+                    <div className="mb-3 flex sm:mb-4 items-baseline justify-between">
+                      <h2 id="results-title" className="text-[18px] font-semibold tracking-[-0.015em] text-ink sm:text-[22px]">
+                        {category === ALL_CARS ? "Autos cerca tuyo" : `${category} cerca tuyo`}
                       </h2>
-                      <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums">
-                        {visible.length} {visible.length === 1 ? "car" : "cars"}
+                      <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums sm:text-[14px]">
+                        {visible.length} {visible.length === 1 ? "auto" : "autos"}
                       </p>
                     </div>
-                    <VehicleGrid cars={visible} onSelect={setSelected} emptyState={emptyState} />
+                    <VehicleGrid cars={shown} emptyState={emptyState} />
+                    {visible.length > shown.length && (
+                      <div className="mt-6 flex justify-center sm:mt-8">
+                        <button
+                          type="button"
+                          onClick={() => setExpandedFor(category)}
+                          className="press h-11 rounded-full bg-surface px-5 text-[14px] font-semibold text-ink tabular-nums"
+                        >
+                          Ver los {visible.length} autos
+                        </button>
+                      </div>
+                    )}
                   </section>
                 </>
               ) : (
-                <TabPlaceholder tab={tab} onBack={() => setTab("home")} />
+                tab === "appointments" ? (
+                  <MyVisits onBrowse={() => setTab("home")} />
+                ) : (
+                  <TabPlaceholder tab={tab} onBack={() => setTab("home")} />
+                )
               )}
+
+              <SiteFooter
+                locations={locations.map((l) => l.name)}
+                category={category}
+                location={location}
+                onCategory={(c) => {
+                  setTab("home");
+                  setCategory(c);
+                  scrollToResults();
+                }}
+                onLocation={(l) => {
+                  setLocation(l);
+                  setTab("home");
+                  scrollToResults();
+                }}
+              />
             </main>
-          </motion.div>
+          </div>
 
           <FloatingBottomNav value={tab} onChange={setTab} />
 
@@ -168,14 +203,14 @@ export function LuxoraHome() {
             }}
           />
 
-          <Sheet open={sheet === "location"} onClose={closeSheet} title="Choose location">
-            <div role="radiogroup" aria-label="Location" className="-mx-2 flex flex-col">
-              {LOCATIONS.map((loc) => {
+          <Sheet open={sheet === "location"} onClose={closeSheet} title="Elegí una ubicación">
+            <div role="radiogroup" aria-label="Ubicación" className="-mx-2 flex flex-col">
+              {locations.map(({ id, name: loc, city }) => {
                 const active = loc === location;
-                const count = CARS.filter((c) => c.location === loc).length;
+                const count = forSale.filter((c) => c.location === loc).length;
                 return (
                   <button
-                    key={loc}
+                    key={id}
                     type="button"
                     role="radio"
                     aria-checked={active}
@@ -190,7 +225,10 @@ export function LuxoraHome() {
                     </span>
                     <span className="min-w-0 flex-1">
                       <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">{loc}</span>
-                      <span className="block text-[13px] text-muted tabular-nums">{count} cars available</span>
+                      <span className="block text-[13px] text-muted tabular-nums">
+                        {city ? `${city} · ` : ""}
+                        {count} {count === 1 ? "auto" : "autos"} a la venta
+                      </span>
                     </span>
                     {active && <Check size={20} strokeWidth={2.5} aria-hidden className="text-accent" />}
                   </button>
@@ -199,7 +237,7 @@ export function LuxoraHome() {
             </div>
           </Sheet>
 
-          <Sheet open={sheet === "notifications"} onClose={closeSheet} title="Notifications">
+          <Sheet open={sheet === "notifications"} onClose={closeSheet} title="Notificaciones">
             <ul className="flex flex-col gap-2">
               {NOTIFICATIONS.map((n) => (
                 <li key={n.id} className="flex gap-3 rounded-[16px] bg-surface-2 p-3.5">
@@ -218,26 +256,21 @@ export function LuxoraHome() {
             </ul>
           </Sheet>
 
-          <VehicleDetailSheet
-            car={selected}
-            onClose={closeDetail}
-            isFavorite={(id) => favorites.has(id)}
-            onToggleFavorite={(id) =>
-              setFavorites((prev) => {
-                const next = new Set(prev);
-                if (next.has(id)) next.delete(id);
-                else next.add(id);
-                return next;
-              })
-            }
-          />
         </div>
       </div>
     </MotionConfig>
   );
 }
 
-function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home">; onBack: () => void }) {
+function scrollToResults() {
+  // Wait a frame so a tab switch has rendered the grid first.
+  requestAnimationFrame(() => {
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    document.getElementById("results-title")?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+  });
+}
+
+function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home" | "appointments">; onBack: () => void }) {
   const { label, icon: Icon } = TABS.find((t) => t.id === tab)!;
   return (
     <section aria-labelledby="tab-title" className="flex min-h-[60dvh] flex-col items-center justify-center text-center">
@@ -248,14 +281,14 @@ function TabPlaceholder({ tab, onBack }: { tab: Exclude<Tab, "home">; onBack: ()
         {label}
       </h1>
       <p className="mt-1 max-w-[260px] text-[14.5px] leading-snug text-muted">
-        This section is on its way. Explore cars on Home in the meantime.
+        Esta sección está en camino. Mientras tanto, explorá los autos en Inicio.
       </p>
       <button
         type="button"
         onClick={onBack}
         className="press mt-5 h-11 rounded-full bg-ink px-5 text-[14px] font-semibold text-white"
       >
-        Back to Home
+        Volver al inicio
       </button>
     </section>
   );

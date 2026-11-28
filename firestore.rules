@@ -1,0 +1,28 @@
+rules_version = '2';
+// Suggested rules. Tighten (e.g. custom claims for dealer roles) before production.
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Storefront: anyone can browse cars for sale; only signed-in dealers can edit.
+    match /vehicles/{id} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    // Storefront visitors can create a lead (visit request / inquiry) but never read others.
+    match /leads/{id} {
+      allow create: if request.resource.data.stage in ['new_lead', 'visit_scheduled']
+        && request.resource.data.customerName is string
+        && request.resource.data.customerName.size() > 1
+        && request.resource.data.phone is string
+        && request.resource.data.phone.size() > 6;
+      allow read, update, delete: if request.auth != null;
+    }
+    // Showroom locations: public read (storefront picker), dealer write.
+    match /locations/{id} {
+      allow read: if true;
+      allow write: if request.auth != null;
+    }
+    match /users/{id} {
+      allow read, write: if request.auth != null;
+    }
+  }
+}

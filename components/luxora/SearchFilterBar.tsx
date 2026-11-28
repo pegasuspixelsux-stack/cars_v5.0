@@ -29,8 +29,8 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
               onQueryChange("");
             }
           }}
-          placeholder="Search Cars..."
-          aria-label="Search cars by name, brand or location"
+          placeholder="Buscá autos..."
+          aria-label="Buscar autos por nombre, marca o ubicación"
           autoComplete="off"
           autoCorrect="off"
           spellCheck={false}
@@ -43,7 +43,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
             <motion.button
               key="clear"
               type="button"
-              aria-label="Clear search"
+              aria-label="Borrar búsqueda"
               onClick={() => {
                 onQueryChange("");
                 inputRef.current?.focus();
@@ -66,7 +66,7 @@ export function SearchFilterBar({ query, onQueryChange, activeFilters, onFilterC
         type="button"
         onClick={onFilterClick}
         aria-haspopup="dialog"
-        aria-label={activeFilters > 0 ? `Filters, ${activeFilters} active` : "Filters"}
+        aria-label={activeFilters > 0 ? `Filtros, ${activeFilters} activos` : "Filtros"}
         className="press relative grid size-12 shrink-0 place-items-center rounded-[16px] bg-ink text-white"
       >
         <SlidersHorizontal size={19} strokeWidth={2.25} aria-hidden />

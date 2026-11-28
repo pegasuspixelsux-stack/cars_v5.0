@@ -17,9 +17,7 @@ type SheetProps = {
 };
 
 /**
- * iOS-style bottom sheet. Fixed to the viewport on phones; on wider screens it
- * is absolutely positioned inside the 430px device frame (the nearest
- * `relative` ancestor).
+ * iOS-style bottom sheet, fixed to the viewport and centered horizontally.
  */
 export function Sheet(props: SheetProps) {
   return <AnimatePresence>{props.open && <SheetPanel {...props} />}</AnimatePresence>;
@@ -35,12 +33,9 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
     const previouslyFocused = document.activeElement as HTMLElement | null;
     panelRef.current?.focus({ preventScroll: true });
 
-    const scrollRoot = document.querySelector<HTMLElement>("[data-scroll-root]");
     const html = document.documentElement;
     const prevHtml = html.style.overflow;
-    const prevRoot = scrollRoot?.style.overflow ?? "";
     html.style.overflow = "hidden";
-    if (scrollRoot) scrollRoot.style.overflow = "hidden";
 
     function onKeyDown(e: KeyboardEvent) {
       if (e.key === "Escape") {
@@ -68,7 +63,6 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
     return () => {
       window.removeEventListener("keydown", onKeyDown);
       html.style.overflow = prevHtml;
-      if (scrollRoot) scrollRoot.style.overflow = prevRoot;
       previouslyFocused?.focus?.({ preventScroll: true });
     };
   }, [onClose]);
@@ -79,7 +73,7 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
   }
 
   return (
-    <div className="fixed inset-0 z-50 sm:absolute">
+    <div className="fixed inset-0 z-50">
       <motion.div
         aria-hidden
         className="absolute inset-0 bg-black/40"
@@ -95,7 +89,7 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[430px] flex-col rounded-t-[28px] bg-white shadow-[0_-8px_32px_-12px_rgba(0,0,0,0.18)] outline-none sm:max-h-[88%]"
+        className="absolute inset-x-0 bottom-0 mx-auto flex max-h-[88dvh] max-w-[430px] flex-col rounded-t-[28px] bg-white shadow-[0_-8px_32px_-12px_rgba(0,0,0,0.18)] outline-none sm:max-w-[520px]"
         initial={{ y: "100%" }}
         animate={{ y: 0 }}
         exit={{ y: "100%", transition: { duration: 0.24, ease: DRAWER_EASE } }}
@@ -123,7 +117,7 @@ function SheetPanel({ onClose, title, hideTitle, children, footer }: SheetProps)
               <button
                 type="button"
                 onClick={onClose}
-                aria-label="Close"
+                aria-label="Cerrar"
                 className="press grid size-11 place-items-center rounded-full"
               >
                 <span className="grid size-[30px] place-items-center rounded-full bg-surface text-muted">

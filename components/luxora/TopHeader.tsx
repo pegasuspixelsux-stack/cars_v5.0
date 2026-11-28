@@ -18,7 +18,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
         type="button"
         onClick={onLocationClick}
         aria-haspopup="dialog"
-        aria-label={`Current location: ${location}. Change location`}
+        aria-label={`Ubicación actual: ${location}. Cambiar ubicación`}
         className="press flex h-11 min-w-0 items-center gap-1.5 rounded-full bg-surface-2 pr-3.5 pl-3 text-[14px] font-medium tracking-[-0.01em] text-ink"
       >
         <MapPin size={16} strokeWidth={2.25} aria-hidden className="shrink-0" />
@@ -31,7 +31,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
           type="button"
           onClick={onNotificationsClick}
           aria-haspopup="dialog"
-          aria-label={unreadCount > 0 ? `Notifications, ${unreadCount} unread` : "Notifications"}
+          aria-label={unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : "Notificaciones"}
           className="press relative grid size-11 place-items-center rounded-full bg-surface-2 text-ink"
         >
           <Bell size={19} strokeWidth={2} aria-hidden />
@@ -45,7 +45,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
         <button
           type="button"
           onClick={onProfileClick}
-          aria-label="Profile"
+          aria-label="Perfil"
           className="press grid size-11 place-items-center rounded-full bg-gradient-to-b from-[#2A2A2A] to-ink text-white"
         >
           <UserRound size={19} strokeWidth={2} aria-hidden />

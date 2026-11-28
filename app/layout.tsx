@@ -3,7 +3,7 @@ import "./globals.css";
 
 export const metadata: Metadata = {
   title: "LUXORA — Drive Luxury",
-  description: "Discover and rent luxury cars near you in Kochi, Kerala.",
+  description: "Descubrí autos de lujo a la venta en Uruguay y Argentina y agendá una visita al showroom.",
 };
 
 export const viewport: Viewport = {
@@ -15,7 +15,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className="antialiased">
+    <html lang="es-UY" className="antialiased">
       <body>{children}</body>
     </html>
   );

@@ -3,13 +3,13 @@
 import { motion } from "motion/react";
 import { CalendarDays, House, Map, UserRound, type LucideIcon } from "lucide-react";
 
-export type Tab = "home" | "locations" | "bookings" | "profile";
+export type Tab = "home" | "locations" | "appointments" | "profile";
 
 export const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
-  { id: "home", label: "Home", icon: House },
-  { id: "locations", label: "Locations", icon: Map },
-  { id: "bookings", label: "Bookings", icon: CalendarDays },
-  { id: "profile", label: "Profile", icon: UserRound },
+  { id: "home", label: "Inicio", icon: House },
+  { id: "locations", label: "Ubicaciones", icon: Map },
+  { id: "appointments", label: "Visitas", icon: CalendarDays },
+  { id: "profile", label: "Perfil", icon: UserRound },
 ];
 
 type Props = {
@@ -20,10 +20,10 @@ type Props = {
 export function FloatingBottomNav({ value, onChange }: Props) {
   return (
     <nav
-      aria-label="Primary"
-      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] sm:absolute sm:pb-4"
+      aria-label="Principal"
+      className="pointer-events-none fixed inset-x-0 bottom-0 z-40 mx-auto max-w-[430px] px-4 pb-[calc(env(safe-area-inset-bottom)+12px)] lg:top-1.5 lg:bottom-auto lg:max-w-[460px] lg:pb-0"
     >
-      <ul className="pointer-events-auto flex h-[64px] items-stretch gap-1 rounded-[26px] border border-black/[0.06] bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-xl backdrop-saturate-150">
+      <ul className="pointer-events-auto flex h-[64px] items-stretch lg:h-14 gap-1 rounded-[26px] border border-black/[0.06] bg-white/80 p-1.5 shadow-[0_10px_30px_-12px_rgba(0,0,0,0.22),0_1px_2px_rgba(0,0,0,0.04)] backdrop-blur-xl backdrop-saturate-150">
         {TABS.map(({ id, label, icon: Icon }) => {
           const active = id === value;
           return (
