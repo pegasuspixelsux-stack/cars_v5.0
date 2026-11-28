@@ -1,6 +1,7 @@
 "use client";
 
 import { MotionConfig, motion } from "motion/react";
+import { HeroBanner } from "./HeroBanner";
 import { BellRing, Check, MapPin, Sparkles } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
 import { CategoryChips } from "./CategoryChips";
@@ -114,10 +115,13 @@ export function LuxoraHome() {
                     </h1>
                   </section>
 
-                  {/* Square content box — placeholder until its content is decided */}
-                  <div
-                    aria-hidden
-                    className="mt-5 aspect-square w-full rounded-[22px] bg-surface ring-1 ring-black/[0.04] ring-inset"
+                  <HeroBanner
+                    onBrowse={() => {
+                      const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+                      document
+                        .getElementById("results-title")
+                        ?.scrollIntoView({ block: "start", behavior: reduce ? "auto" : "smooth" });
+                    }}
                   />
 
                   <div className="mt-5">
