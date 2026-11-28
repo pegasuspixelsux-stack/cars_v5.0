@@ -41,10 +41,10 @@ export function MyVisits({ onBrowse }: { onBrowse: () => void }) {
   }
 
   return (
-    <section aria-labelledby="visits-title" className="mt-6 sm:mt-8">
+    <section aria-labelledby="visits-title" className="mt-2 sm:mt-8">
       <h1 id="visits-title" className="text-[28px] font-extrabold tracking-[-0.025em] sm:text-[34px]">Mis visitas</h1>
       <p className="mt-1 text-[14.5px] text-muted">Nuestro equipo te va a llamar para confirmar cada solicitud.</p>
-      <ul className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+      <ul className="mt-2 grid gap-2 sm:mt-5 sm:grid-cols-2 sm:gap-3 lg:grid-cols-3">
         {leads.map((l) => (
           <li key={l.id}>
             <Link href={`/cars/${l.vehicleId}`} className="press flex items-center gap-3 rounded-[18px] border border-black/[0.06] bg-white p-3">

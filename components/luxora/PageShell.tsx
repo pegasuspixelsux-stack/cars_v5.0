@@ -35,13 +35,13 @@ export function PageShell({
           </div>
         </header>
 
-        <main className="mx-auto max-w-[1200px] px-2 pt-8 pb-[calc(env(safe-area-inset-bottom)+32px)] sm:px-6 sm:pt-12 lg:px-8">
+        <main className="mx-auto max-w-[1200px] px-2 pt-4 pb-[calc(env(safe-area-inset-bottom)+32px)] sm:px-6 sm:pt-12 lg:px-8">
           <div className="max-w-[720px]">
             {eyebrow && <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase sm:text-[13px]">{eyebrow}</p>}
             <h1 className="mt-1.5 text-[32px] leading-[1.1] font-extrabold tracking-[-0.03em] text-ink sm:text-[42px] lg:text-[48px]">{title}</h1>
-            {intro && <div className="mt-3 text-[16px] leading-relaxed text-muted sm:text-[17px]">{intro}</div>}
+            {intro && <div className="mt-2 sm:mt-3 text-[16px] leading-relaxed text-muted sm:text-[17px]">{intro}</div>}
           </div>
-          <div className="mt-8 sm:mt-10">{children}</div>
+          <div className="mt-4 sm:mt-10">{children}</div>
           <SiteFooter />
         </main>
       </div>

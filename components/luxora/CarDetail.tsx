@@ -45,13 +45,13 @@ export function CarDetail({ id }: { id: string }) {
             <Gallery car={car} />
 
             {/* Mobile/tablet sale header */}
-            <div className="mt-5 lg:hidden">
+            <div className="mt-2 sm:mt-5 lg:hidden">
               <SaleHeader car={car} />
             </div>
 
             <Specs car={car} />
 
-            <section aria-labelledby="about-title" className="mt-8">
+            <section aria-labelledby="about-title" className="mt-4 sm:mt-8">
               <h2 id="about-title" className="text-[18px] font-semibold tracking-[-0.015em]">Sobre este auto</h2>
               <p className="mt-2 max-w-[640px] text-[15px] leading-relaxed text-muted">
                 Este {vehicleTitle(car)} {car.trim} {car.year} tiene {formatMileage(car.mileage)} y pasó nuestra inspección de 150
@@ -61,9 +61,9 @@ export function CarDetail({ id }: { id: string }) {
             </section>
 
             {similar.length > 0 && (
-              <section aria-labelledby="similar-title" className="mt-10">
+              <section aria-labelledby="similar-title" className="mt-4 sm:mt-10">
                 <h2 id="similar-title" className="text-[18px] font-semibold tracking-[-0.015em]">También te puede interesar</h2>
-                <ul className="mt-4 grid grid-cols-2 gap-x-2 gap-y-4 sm:grid-cols-4 sm:gap-x-6 lg:gap-x-8">
+                <ul className="mt-2 grid grid-cols-2 gap-x-2 gap-y-2 sm:mt-4 sm:gap-y-5 sm:grid-cols-4 sm:gap-x-6 lg:gap-x-8">
                   {similar.map((v) => (
                     <li key={v.id} className="min-w-0">
                       <VehicleCard car={v} />
@@ -149,13 +149,13 @@ function SaleHeader({ car }: { car: Vehicle }) {
           </span>
         )}
       </div>
-      <p className="mt-3 text-[13.5px] font-medium text-muted tabular-nums">
+      <p className="mt-2 text-[13.5px] font-medium text-muted tabular-nums sm:mt-3">
         {car.year} · {car.make}
       </p>
       <h1 className="mt-0.5 text-[28px] leading-[1.1] font-extrabold tracking-[-0.025em] sm:text-[32px]">
         {car.model} <span className="font-semibold text-muted">{car.trim}</span>
       </h1>
-      <p className="mt-3 text-[30px] leading-none font-bold tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</p>
+      <p className="mt-2 text-[30px] leading-none font-bold sm:mt-3 tracking-[-0.02em] tabular-nums">{formatPrice(car.price)}</p>
       <p className="mt-1.5 text-[13px] text-muted">Precio de venta · sin impuestos ni empadronamiento</p>
     </div>
   );
@@ -208,9 +208,9 @@ function Specs({ car }: { car: Vehicle }) {
     ["Ubicación", car.location],
   ];
   return (
-    <section aria-labelledby="specs-title" className="mt-8">
+    <section aria-labelledby="specs-title" className="mt-4 sm:mt-8">
       <h2 id="specs-title" className="text-[18px] font-semibold tracking-[-0.015em]">Ficha técnica</h2>
-      <dl className="mt-3 grid grid-cols-2 overflow-hidden rounded-[18px] border border-black/[0.06] sm:grid-cols-3">
+      <dl className="mt-2 grid grid-cols-2 sm:mt-3 overflow-hidden rounded-[18px] border border-black/[0.06] sm:grid-cols-3">
         {rows.map(([label, value]) => (
           <div key={label} className="-mt-px -ml-px border-t border-l border-black/[0.06] px-4 py-3">
             <dt className="text-[12px] font-medium text-muted">{label}</dt>

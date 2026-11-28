@@ -13,7 +13,7 @@ type Props = {
 
 export function TopHeader({ location, unreadCount, onLocationClick, onNotificationsClick }: Props) {
   return (
-    <header className="flex items-center justify-between gap-3 pt-[max(12px,env(safe-area-inset-top))]">
+    <header className="flex items-center justify-between gap-3 pt-[max(8px,env(safe-area-inset-top))] sm:pt-[max(12px,env(safe-area-inset-top))]">
       <button
         type="button"
         onClick={onLocationClick}

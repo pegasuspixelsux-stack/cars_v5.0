@@ -18,7 +18,7 @@ export function HeroBanner({ location, onBrowse }: Props) {
   return (
     <section
       aria-labelledby="hero-banner-title"
-      className="relative mt-5 aspect-square w-full overflow-hidden rounded-[22px] bg-[#4F86C6] text-white sm:mt-6 sm:aspect-[2/1] sm:rounded-[28px] sm:bg-[linear-gradient(180deg,#5F89BC_0%,#3F6799_55%,#253E61_100%)] lg:aspect-[3/1]"
+      className="relative mt-2 aspect-square w-full overflow-hidden rounded-[22px] bg-[#4F86C6] text-white sm:mt-6 sm:aspect-[2/1] sm:rounded-[28px] sm:bg-[linear-gradient(180deg,#5F89BC_0%,#3F6799_55%,#253E61_100%)] lg:aspect-[3/1]"
     >
       <div className="absolute inset-0 sm:left-auto sm:w-[58%] sm:[mask-image:linear-gradient(to_right,transparent,#000_40%)] lg:w-1/2">
         <Image

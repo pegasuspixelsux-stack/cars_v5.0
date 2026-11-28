@@ -32,9 +32,9 @@ export function AboutPage() {
         ))}
       </dl>
 
-      <section aria-labelledby="values-title" className="mt-12">
+      <section aria-labelledby="values-title" className="mt-4 sm:mt-12">
         <h2 id="values-title" className="text-[22px] font-bold tracking-[-0.02em]">Cómo trabajamos</h2>
-        <ul className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:gap-8">
+        <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:gap-8">
           {[
             { icon: ClipboardCheck, title: "Inspección de 150 puntos", body: "Motor, transmisión, frenos, carrocería, interior y electrónica: revisamos cada auto antes de publicarlo." },
             { icon: FileSearch, title: "Historial verificado", body: "Controlamos documentación, kilometraje y titularidad para que sepas exactamente qué estás comprando." },
@@ -56,9 +56,9 @@ export function AboutPage() {
         </ul>
       </section>
 
-      <section aria-labelledby="network-title" className="mt-12">
+      <section aria-labelledby="network-title" className="mt-4 sm:mt-12">
         <h2 id="network-title" className="text-[22px] font-bold tracking-[-0.02em]">Nuestros showrooms</h2>
-        <ul className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
+        <ul className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-3 lg:gap-8">
           {locations.map((l) => {
             const count = vehicles.filter((v) => v.location === l.name && v.status !== "sold").length;
             return (
@@ -82,7 +82,7 @@ export function AboutPage() {
         </ul>
       </section>
 
-      <div className="mt-12 flex flex-col gap-3 sm:flex-row">
+      <div className="mt-4 flex flex-col gap-2 sm:mt-12 sm:flex-row sm:gap-3">
         <Link href="/#catalog" className="press flex h-12 items-center justify-center gap-2 rounded-full bg-ink px-6 text-[15px] font-semibold text-white">
           Ver el catálogo <ArrowRight size={16} aria-hidden />
         </Link>

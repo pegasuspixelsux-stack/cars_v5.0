@@ -29,7 +29,7 @@ export function SiteFooter({ category, location, onCategory, onLocation, classNa
   const { locations } = useLocations();
 
   return (
-    <footer className={`mt-10 rounded-[22px] bg-surface-2 px-5 pt-7 pb-6 sm:mt-14 sm:rounded-[28px] sm:px-8 sm:pt-9 lg:px-12 lg:pt-12 ${className}`}>
+    <footer className={`mt-2 rounded-[22px] bg-surface-2 px-5 pt-7 pb-6 sm:mt-14 sm:rounded-[28px] sm:px-8 sm:pt-9 lg:px-12 lg:pt-12 ${className}`}>
       <div className="grid gap-8 sm:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12">
         <div className="sm:col-span-3 lg:col-span-1">
           <Link href="/" className="inline-flex min-h-11 items-center text-[20px] font-extrabold tracking-[0.08em] text-ink">
@@ -94,7 +94,7 @@ export function SiteFooter({ category, location, onCategory, onLocation, classNa
       </div>
 
       {/* Account access lives here now (moved out of the top bar). */}
-      <section aria-label="Cuenta" className="mt-8">
+      <section aria-label="Cuenta" className="mt-6 sm:mt-8">
         <AccountCard />
       </section>
 

@@ -75,7 +75,7 @@ export function VehicleCard({ car, eager }: Props) {
         </span>
       </span>
 
-      <span aria-hidden className="block px-0.5 pt-2.5 pb-1">
+      <span aria-hidden className="block px-0.5 pt-2 sm:pt-2.5 sm:pb-1">
         <span className="block truncate text-[15px] leading-tight font-semibold tracking-[-0.015em] text-ink sm:text-[16px]">{title}</span>
         <span className="mt-1 flex items-center gap-1 text-[12.5px] leading-tight text-muted sm:text-[13.5px]">
           <MapPin size={12} strokeWidth={2.25} className="shrink-0" />

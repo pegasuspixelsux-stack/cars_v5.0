@@ -132,9 +132,9 @@ export function FinancingPage() {
         </div>
       </div>
 
-      <section aria-labelledby="how-title" className="mt-12">
+      <section aria-labelledby="how-title" className="mt-4 sm:mt-12">
         <h2 id="how-title" className="text-[22px] font-bold tracking-[-0.02em]">Cómo funciona</h2>
-        <ol className="mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-8">
+        <ol className="mt-2 sm:mt-5 grid gap-2 sm:grid-cols-2 sm:gap-6 lg:grid-cols-4 lg:gap-8">
           {[
             { icon: CarFront, title: "Elegí tu auto", body: "Encontrá el auto en el catálogo y agendá una visita para verlo y probarlo." },
             { icon: Handshake, title: "Tasamos tu usado", body: "Si entregás tu auto, lo inspeccionamos en el showroom y te damos una oferta." },

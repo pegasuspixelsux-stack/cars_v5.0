@@ -113,7 +113,7 @@ export function LuxoraHome() {
 
               {tab === "home" ? (
                 <>
-                  <section aria-labelledby="hero-title" className="mt-6 sm:mt-8">
+                  <section aria-labelledby="hero-title" className="mt-2 sm:mt-8">
                     <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase sm:text-[13px]">
                       Luxora · Drive Luxury
                     </p>
@@ -128,7 +128,7 @@ export function LuxoraHome() {
                   <HeroBanner location={location} onBrowse={scrollToResults} />
 
                   {/* Desktop: search takes half the row, category pills share the other half */}
-                  <div className="mt-5 sm:mt-6 lg:flex lg:items-center lg:gap-6">
+                  <div className="mt-2 sm:mt-6 lg:flex lg:items-center lg:gap-6">
                     <div className="lg:w-1/2 lg:shrink-0">
                       <SearchFilterBar
                         query={query}
@@ -138,13 +138,13 @@ export function LuxoraHome() {
                       />
                     </div>
 
-                    <div className="mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
+                    <div className="mt-1 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
                       <CategoryChips value={category} onChange={setCategory} />
                     </div>
                   </div>
 
-                  <section id="catalog" aria-labelledby="results-title" className="mt-4 scroll-mt-4 sm:mt-6 lg:scroll-mt-24">
-                    <div className="mb-3 flex sm:mb-4 items-baseline justify-between">
+                  <section id="catalog" aria-labelledby="results-title" className="mt-1 scroll-mt-2 sm:mt-6 sm:scroll-mt-4 lg:scroll-mt-24">
+                    <div className="mb-2 flex items-baseline justify-between sm:mb-4">
                       <h2 id="results-title" className="text-[18px] font-semibold tracking-[-0.015em] text-ink sm:text-[22px]">
                         {category === ALL_CARS ? "Autos cerca tuyo" : `${category} cerca tuyo`}
                       </h2>
@@ -154,7 +154,7 @@ export function LuxoraHome() {
                     </div>
                     <VehicleGrid cars={shown} emptyState={emptyState} />
                     {visible.length > shown.length && (
-                      <div className="mt-6 flex justify-center sm:mt-8">
+                      <div className="mt-2 flex justify-center sm:mt-8">
                         <button
                           type="button"
                           onClick={() => setExpandedFor(category)}
@@ -275,13 +275,13 @@ function scrollToResults() {
 
 function ProfileTab() {
   return (
-    <section aria-labelledby="profile-title" className="mt-6 sm:mt-8">
+    <section aria-labelledby="profile-title" className="mt-2 sm:mt-8">
       <h1 id="profile-title" className="text-[28px] font-extrabold tracking-[-0.025em] sm:text-[34px]">Perfil</h1>
       <p className="mt-1 text-[14.5px] text-muted">Tu cuenta y accesos rápidos.</p>
-      <div className="mt-5 max-w-[560px]">
+      <div className="mt-2 max-w-[560px] sm:mt-5">
         <AccountCard />
       </div>
-      <nav aria-label="Accesos rápidos" className="mt-4 max-w-[560px]">
+      <nav aria-label="Accesos rápidos" className="mt-2 max-w-[560px] sm:mt-4">
         <ul className="overflow-hidden rounded-[18px] border border-black/[0.06] bg-white">
           {SITE_LINKS.map(({ href, label, description, icon: Icon }) => (
             <li key={href} className="border-t border-black/[0.05] first:border-t-0">

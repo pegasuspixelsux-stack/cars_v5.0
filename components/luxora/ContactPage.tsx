@@ -53,8 +53,8 @@ export function ContactPage() {
 
           {/* Showrooms */}
           <section id="showrooms" aria-labelledby="showrooms-title" className="scroll-mt-24">
-            <h2 id="showrooms-title" className="mt-4 text-[22px] font-bold tracking-[-0.02em]">Showrooms</h2>
-            <ul className="mt-4 grid gap-2 sm:grid-cols-2 sm:gap-6">
+            <h2 id="showrooms-title" className="mt-2 text-[22px] font-bold tracking-[-0.02em] sm:mt-4">Showrooms</h2>
+            <ul className="mt-2 sm:mt-4 grid gap-2 sm:grid-cols-2 sm:gap-6">
               {locations.map((l) => (
                 <li key={l.id}>
                   <Panel className="h-full p-5">
