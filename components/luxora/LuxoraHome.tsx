@@ -105,6 +105,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
               <TopHeader
                 location={location}
                 unreadCount={unread}
+                titleIsH1={tab === "home"}
                 onLocationClick={() => setSheet("location")}
                 onNotificationsClick={() => {
                   setSheet("notifications");
@@ -114,23 +115,15 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
 
               {tab === "home" ? (
                 <>
-                  <section aria-labelledby="hero-title" className="mt-2 sm:mt-8">
-                    <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase sm:text-[13px]">
-                      Luxora · Drive Luxury
-                    </p>
-                    <h1
-                      id="hero-title"
-                      className="t-h1-page mt-1.5"
-                    >
-                      Tu próximo auto
-                    </h1>
-                  </section>
-
                   <HeroBanner location={location} onBrowse={scrollToResults} />
 
-                  {/* Desktop: search takes half the row, category pills share the other half */}
-                  <div className="mt-2 sm:mt-6 lg:flex lg:items-center lg:gap-6">
-                    <div className="lg:w-1/2 lg:shrink-0">
+                  {/*
+                    Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
+                    letting it stay pinned under the sticky top bar while the page scrolls.
+                    Desktop: search takes half the row, category pills share the other half.
+                  */}
+                  <div className="max-sm:contents sm:mt-6 lg:flex lg:items-center lg:gap-6">
+                    <div className="mt-2 max-sm:sticky max-sm:top-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:z-20 max-sm:pb-2 max-sm:-mx-2 max-sm:bg-white/90 max-sm:px-2 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150 sm:mt-0 lg:w-1/2 lg:shrink-0">
                       <SearchFilterBar
                         query={query}
                         onQueryChange={setQuery}
@@ -139,7 +132,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                       />
                     </div>
 
-                    <div className="mt-1 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
+                    <div className="-mt-1 sm:mt-3 lg:mt-0 lg:min-w-0 lg:flex-1">
                       <CategoryChips value={category} onChange={setCategory} />
                     </div>
                   </div>
