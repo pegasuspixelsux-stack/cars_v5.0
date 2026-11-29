@@ -1,9 +1,11 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { CarDetail, CarDetailSkeleton } from "@/components/luxora/CarDetail";
-import { formatMileage, formatPrice, vehicleTitle, type Vehicle } from "@/lib/inventory";
+import { formatMileage, formatPrice, vehicleAlt, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { getAllVehicles, getListedVehicles, getPublicVehicle } from "@/lib/serverInventory";
-import { absoluteUrl, breadcrumbLd, jsonLd, pageMetadata, SITE } from "@/lib/site";
+import { breadcrumbLd, jsonLd, pageMetadata, SITE } from "@/lib/site";
+import { carLd } from "@/lib/seo";
+import { countryPath, makePath } from "@/lib/countries";
 
 /** Prerender every published car (sold ones keep a page that shows "Vendido"). */
 export async function generateStaticParams() {
@@ -16,7 +18,7 @@ function seoTitle(v: Vehicle) {
   const full = `${v.year} ${vehicleTitle(v)} ${trimLabel(v)}`.replace(/\s+/g, " ").trim();
   const withSuffix = (t: string) => `${t} en venta | ${SITE.name}`;
   // Aim for 50–60 chars: add the showroom when it fits; drop the trim, then the suffix wording, if too long.
-  const withPlace = `${full} en venta en ${v.location} | ${SITE.name}`;
+  const withPlace = `${full} en venta en ${v.country} | ${SITE.name}`;
   if (withPlace.length <= 60) return withPlace;
   if (withSuffix(full).length <= 60) return withSuffix(full);
   const short = `${v.year} ${vehicleTitle(v)}`;
@@ -26,7 +28,7 @@ function seoTitle(v: Vehicle) {
 function seoDescription(v: Vehicle) {
   const name = `${v.year} ${vehicleTitle(v)} ${trimLabel(v)}`.replace(/\s+/g, " ").trim();
   const parts = [
-    `${name} ${v.status === "sold" ? "vendido" : "a la venta"} en ${v.location}`,
+    `${name} ${v.status === "sold" ? "vendido" : "a la venta"} en ${v.city ? `${v.city}, ` : ""}${v.country}`,
     `${formatMileage(v.mileage)}, ${v.transmission.toLowerCase()}, ${v.fuel.toLowerCase()}`,
     `${formatPrice(v.price)}. Inspección de 150 puntos. Agendá tu visita.`,
   ];
@@ -37,19 +39,20 @@ function seoDescription(v: Vehicle) {
   return d.length > 155 ? `${d.slice(0, 152).replace(/\s+\S*$/, "")}…` : d;
 }
 
-const imageUrl = (src: string) => (src.startsWith("/") ? absoluteUrl(src) : src);
 
 export async function generateMetadata({ params }: PageProps<"/cars/[id]">): Promise<Metadata> {
   const { id } = await params;
   const v = await getPublicVehicle(id);
   if (!v) return { title: { absolute: `Auto no disponible | ${SITE.name}` }, robots: { index: false, follow: true } };
-  return pageMetadata({
-    title: seoTitle(v),
+  const meta = pageMetadata({
+    title: v.status === "sold" ? `${v.year} ${vehicleTitle(v)} vendido | ${SITE.name}` : seoTitle(v),
     description: seoDescription(v),
     path: `/cars/${v.id}`,
     image: v.images[0] ?? SITE.ogImage,
-    imageAlt: `${v.year} ${vehicleTitle(v)} a la venta en ${v.location}`,
+    imageAlt: vehicleAlt(v),
   });
+  // Sold cars keep a helpful page (no 404 dead end) but drop out of the index; links stay followable.
+  return v.status === "sold" ? { ...meta, robots: { index: false, follow: true } } : meta;
 }
 
 // Not async: params are awaited inside the Suspense boundary so the shell stays static.
@@ -78,7 +81,8 @@ async function CarRoute({ id }: { id: string }) {
             dangerouslySetInnerHTML={jsonLd(
               breadcrumbLd([
                 { name: "Inicio", path: "/" },
-                { name: "Catálogo", path: "/cars" },
+                { name: vehicle.country, path: countryPath(vehicle.country) },
+                { name: vehicle.make, path: makePath(vehicle.country, vehicle.make) },
                 { name: `${vehicle.year} ${vehicleTitle(vehicle)}`, path: `/cars/${vehicle.id}` },
               ]),
             )}
@@ -88,47 +92,4 @@ async function CarRoute({ id }: { id: string }) {
       <CarDetail id={id} initialVehicles={initial} />
     </>
   );
-}
-
-/** schema.org Car + Offer, mirroring the visible page content. */
-function carLd(v: Vehicle) {
-  const url = absoluteUrl(`/cars/${v.id}`);
-  const availability =
-    v.status === "sold" ? "https://schema.org/SoldOut" : v.status === "reserved" ? "https://schema.org/LimitedAvailability" : "https://schema.org/InStock";
-  return {
-    "@context": "https://schema.org",
-    "@type": "Car",
-    "@id": `${url}#vehicle`,
-    name: `${v.year} ${vehicleTitle(v)} ${trimLabel(v)}`.trim(),
-    url,
-    image: v.images.filter(Boolean).map(imageUrl),
-    brand: { "@type": "Brand", name: v.make },
-    model: v.model,
-    vehicleConfiguration: v.trim || undefined,
-    vehicleModelDate: String(v.year),
-    bodyType: v.category,
-    mileageFromOdometer: { "@type": "QuantitativeValue", value: v.mileage, unitCode: "KMT" },
-    vehicleTransmission: v.transmission || undefined,
-    fuelType: v.fuel || undefined,
-    driveWheelConfiguration: v.drivetrain || undefined,
-    vehicleEngine: v.engine ? { "@type": "EngineSpecification", name: v.engine } : undefined,
-    color: v.exteriorColor || undefined,
-    vehicleInteriorColor: v.interiorColor || undefined,
-    vehicleIdentificationNumber: v.vin || undefined,
-    sku: v.stockNumber,
-    itemCondition: "https://schema.org/UsedCondition",
-    offers: {
-      "@type": "Offer",
-      url,
-      price: v.price,
-      priceCurrency: "USD",
-      availability,
-      itemCondition: "https://schema.org/UsedCondition",
-      seller: {
-        "@type": "AutoDealer",
-        name: `${SITE.name} ${v.location}`,
-        address: { "@type": "PostalAddress", addressCountry: v.location },
-      },
-    },
-  };
 }

@@ -12,7 +12,7 @@ import { useEffect, useState, useSyncExternalStore } from "react";
 import { firestore, isFirebaseConfigured } from "./firebase";
 
 export { SAMPLE_LOCATIONS, DEFAULT_LOCATION, type DealerLocation, type LocationInput } from "./locationsData";
-import { SAMPLE_LOCATIONS, type DealerLocation, type LocationInput } from "./locationsData";
+import { SAMPLE_LOCATIONS, countryOfLocation, type DealerLocation, type LocationInput } from "./locationsData";
 
 // ── Demo store (localStorage) ───────────────────────────────────────────────
 const KEY = "luxora:demo-locations";
@@ -24,7 +24,7 @@ function readLocal(): DealerLocation[] {
   if (raw === cache.raw) return cache.list;
   let list = SAMPLE_LOCATIONS;
   try {
-    if (raw) list = (JSON.parse(raw) as (Omit<DealerLocation, "createdAt"> & { createdAt: string })[]).map((l) => ({ ...l, createdAt: new Date(l.createdAt) }));
+    if (raw) list = (JSON.parse(raw) as (Omit<DealerLocation, "createdAt"> & { createdAt: string })[]).map((l) => ({ ...l, country: countryOfLocation(l), createdAt: new Date(l.createdAt) }));
   } catch {
     list = SAMPLE_LOCATIONS;
   }
@@ -63,6 +63,7 @@ export function useLocations(): { locations: DealerLocation[]; loading: boolean;
             return {
               id: d.id,
               name: String(x.name ?? ""),
+              country: countryOfLocation(x),
               city: String(x.city ?? ""),
               address: String(x.address ?? ""),
               phone: String(x.phone ?? ""),
@@ -85,6 +86,7 @@ export function useLocations(): { locations: DealerLocation[]; loading: boolean;
 function clean(input: LocationInput): LocationInput {
   return {
     name: input.name.trim(),
+    country: input.country,
     city: input.city.trim(),
     address: input.address.trim(),
     phone: input.phone.trim(),

@@ -1,9 +1,11 @@
 /** Plain (server-safe) location data + types. Client hooks live in lib/locations.ts. */
+import { isCountryName, type CountryName } from "./countries";
 
 export type DealerLocation = {
   id: string;
   /** Display name used across the site, e.g. "Uruguay" */
   name: string;
+  country: CountryName;
   city: string;
   address: string;
   phone: string;
@@ -14,8 +16,15 @@ export type DealerLocation = {
 export type LocationInput = Omit<DealerLocation, "id" | "createdAt">;
 
 export const SAMPLE_LOCATIONS: DealerLocation[] = [
-  { id: "uruguay", name: "Uruguay", city: "Montevideo", address: "", phone: "", hours: "Lun a sáb, 10:00–19:00", createdAt: new Date("2026-01-10T12:00:00Z") },
-  { id: "argentina", name: "Argentina", city: "Buenos Aires", address: "", phone: "", hours: "Lun a sáb, 10:00–19:00", createdAt: new Date("2026-02-14T12:00:00Z") },
+  { id: "uruguay", name: "Uruguay", country: "Uruguay", city: "Montevideo", address: "", phone: "", hours: "Lun a sáb, 10:00–19:00", createdAt: new Date("2026-01-10T12:00:00Z") },
+  { id: "argentina", name: "Argentina", country: "Argentina", city: "Buenos Aires", address: "", phone: "", hours: "Lun a sáb, 10:00–19:00", createdAt: new Date("2026-02-14T12:00:00Z") },
 ];
 
 export const DEFAULT_LOCATION = SAMPLE_LOCATIONS[0].name;
+
+/** Public dealer name for a showroom, e.g. "LUXORA Montevideo". */
+export const dealerNameOf = (l: Pick<DealerLocation, "city" | "name">) => `LUXORA ${l.city || l.name}`;
+
+/** Country for a stored location record (older records may only have a name). */
+export const countryOfLocation = (raw: { country?: unknown; name?: unknown }): CountryName =>
+  isCountryName(raw.country) ? raw.country : isCountryName(raw.name) ? raw.name : "Uruguay";

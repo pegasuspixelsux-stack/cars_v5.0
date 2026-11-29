@@ -7,6 +7,8 @@
  */
 import { useSyncExternalStore } from "react";
 import { SAMPLE_VEHICLES, type Vehicle } from "./inventory";
+import { isCountryName } from "./countries";
+import { SAMPLE_LOCATIONS } from "./locationsData";
 
 const KEY = "luxora:demo-vehicles";
 const EVENT = "luxora:vehicles";
@@ -21,6 +23,11 @@ export function readDemoVehicles(): Vehicle[] {
       list = (JSON.parse(raw) as (Omit<Vehicle, "createdAt"> & { createdAt: string })[]).map((v) => ({
         ...v,
         published: v.published !== false,
+        // Older saved demo data predates country/dealer fields.
+        country: isCountryName(v.country) ? v.country : isCountryName(v.location) ? v.location : "Uruguay",
+        city: v.city ?? SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.city ?? "",
+        dealerId: v.dealerId ?? SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.id ?? "uruguay",
+        dealerName: v.dealerName ?? `LUXORA ${SAMPLE_LOCATIONS.find((l) => l.name === v.location)?.city ?? v.location}`,
         createdAt: new Date(v.createdAt),
       }));
     }

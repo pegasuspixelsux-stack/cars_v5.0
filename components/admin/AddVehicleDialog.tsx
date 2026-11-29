@@ -7,6 +7,7 @@ import { getIdToken } from "@/lib/auth";
 import { ikUrl, isImageKitConfigured, uploadToImageKit } from "@/lib/imagekit";
 import { CATEGORIES, type Category, type Location } from "@/components/luxora/data";
 import { useLocations } from "@/lib/locations";
+import { dealerNameOf } from "@/lib/locationsData";
 import { useDealer } from "./DealerProvider";
 import { VEHICLE_STATUS_LABEL, vehicleTitle, type Vehicle, type VehicleStatus } from "./data";
 
@@ -112,6 +113,8 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
       images = images.filter(Boolean);
       imageFileIds = imageFileIds.slice(0, images.length);
 
+      const locName = text("location");
+      const loc = locations.find((l) => l.name === locName);
       const data = {
         make,
         model,
@@ -120,7 +123,11 @@ function Dialog({ vehicle, onClose }: { vehicle: Vehicle | null; onClose: () => 
         price,
         mileage,
         category: text("category") as Category,
-        location: text("location") as Location,
+        location: locName as Location,
+        country: loc?.country ?? vehicle?.country ?? "Uruguay",
+        city: loc?.city ?? vehicle?.city ?? "",
+        dealerId: loc?.id ?? vehicle?.dealerId ?? "",
+        dealerName: loc ? dealerNameOf(loc) : (vehicle?.dealerName ?? "LUXORA"),
         engine: text("engine"),
         horsepower: Number(d.get("horsepower")) || 0,
         transmission: text("transmission"),

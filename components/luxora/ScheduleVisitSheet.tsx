@@ -8,12 +8,13 @@ import { formatPrice, vehicleTitle, type Vehicle } from "@/lib/inventory";
 import { createLead, formatAppointment, TIME_SLOTS, type TimeSlot } from "@/lib/leads";
 import { Sheet } from "./Sheet";
 
-export type VisitMode = "visit" | "inquiry";
+/** "similar" = the car is sold; the buyer books a visit to see a similar model. */
+export type VisitMode = "visit" | "inquiry" | "similar";
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export function ScheduleVisitSheet({ car, mode, onClose }: { car: Vehicle; mode: VisitMode | null; onClose: () => void }) {
   return (
-    <Sheet open={mode !== null} onClose={onClose} title={mode === "inquiry" ? "Consultar por este auto" : "Agendar una visita"}>
+    <Sheet open={mode !== null} onClose={onClose} title={mode === "inquiry" ? "Consultar por este auto" : mode === "similar" ? "Agendar visita por un modelo similar" : "Agendar una visita"}>
       {mode && <VisitForm key={mode} car={car} mode={mode} onDone={onClose} />}
     </Sheet>
   );
@@ -42,7 +43,9 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
   const [state, setState] = useState<"form" | "sending" | "done">("form");
   const [submitError, setSubmitError] = useState<string | null>(null);
   const [summary, setSummary] = useState<{ phone: string; when: string | null } | null>(null);
-  const isVisit = mode === "visit";
+  // Both "visit" and "similar" collect a day + time slot.
+  const isVisit = mode !== "inquiry";
+  const isSimilar = mode === "similar";
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -82,6 +85,8 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
         appointmentDate,
         appointmentSlot: isVisit ? slot : null,
         vehicle: car,
+        // Keep the sold car linked for attribution, but label the request clearly for sales.
+        subject: isSimilar ? `Modelo similar a ${car.year} ${vehicleTitle(car)}` : undefined,
       });
       setSummary({ phone, when: appointmentDate ? formatAppointment(appointmentDate, slot) : null });
       setState("done");
@@ -135,7 +140,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
             const name = (e.target as HTMLInputElement).name as keyof Errors;
             if (errors[name]) setErrors((prev) => ({ ...prev, [name]: undefined }));
           }} exit={{ opacity: 0, scale: 0.98, transition: { duration: 0.12 } }} className="flex flex-col gap-5 pt-1">
-          <CarSummary car={car} />
+          <CarSummary car={car} note={isSimilar ? `Buscás algo similar a este auto (vendido)` : undefined} />
 
           <div className="flex flex-col gap-4">
             <Field id={ids.name} label="Nombre completo" error={errors.name}>
@@ -241,7 +246,7 @@ function VisitForm({ car, mode, onDone }: { car: Vehicle; mode: VisitMode; onDon
   );
 }
 
-function CarSummary({ car, when }: { car: Vehicle; when?: string | null }) {
+function CarSummary({ car, when, note }: { car: Vehicle; when?: string | null; note?: string }) {
   const src = car.images[0] ?? "";
   return (
     <div className="mt-5 flex w-full items-center gap-3 rounded-[16px] border border-black/[0.06] p-2.5 text-left first:mt-0">
@@ -257,7 +262,7 @@ function CarSummary({ car, when }: { car: Vehicle; when?: string | null }) {
         <span className="block truncate text-[14.5px] font-semibold">
           {car.year} {vehicleTitle(car)}
         </span>
-        <span className="block text-[13px] text-muted tabular-nums">{when ?? formatPrice(car.price)}</span>
+        <span className="block text-[13px] text-muted tabular-nums">{when ?? note ?? formatPrice(car.price)}</span>
       </span>
     </div>
   );

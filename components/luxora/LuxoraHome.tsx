@@ -2,6 +2,7 @@
 
 import { MotionConfig } from "motion/react";
 import { HeroBanner } from "./HeroBanner";
+import { FeaturedGrid } from "./FeaturedGrid";
 import { SiteFooter } from "./SiteFooter";
 import { BellRing, Check, ChevronRight, MapPin, Sparkles } from "lucide-react";
 import { useCallback, useMemo, useState } from "react";
@@ -97,7 +98,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
 
   return (
     <MotionConfig reducedMotion="user">
-      <div className="min-h-dvh bg-white">
+      <div className="@container min-h-dvh bg-white">
         {/* Same single-column layout at every size; the column widens on tablet/desktop */}
         <div className="relative mx-auto w-full max-w-[1440px]">
           <div>
@@ -106,6 +107,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                 location={location}
                 unreadCount={unread}
                 titleIsH1={tab === "home"}
+                onHero={tab === "home"}
                 onLocationClick={() => setSheet("location")}
                 onNotificationsClick={() => {
                   setSheet("notifications");
@@ -115,7 +117,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
 
               {tab === "home" ? (
                 <>
-                  <HeroBanner location={location} onBrowse={scrollToResults} />
+                  {/* Desktop: full-width hero; text top-left, boxed 3×3 "Destacados" on the right */}
+                  <HeroBanner location={location} onBrowse={scrollToResults} aside={<FeaturedGrid cars={forSale} />} />
 
                   {/*
                     Phone: wrapper is display:contents so the search bar's sticky containing block is <main>,
@@ -187,7 +190,7 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
             </main>
           </div>
 
-          <FloatingBottomNav value={tab} onChange={setTab} />
+          <FloatingBottomNav value={tab} onChange={setTab} glass={tab === "home"} />
 
           <FilterSheet
             open={sheet === "filters"}

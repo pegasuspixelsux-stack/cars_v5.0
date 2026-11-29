@@ -6,7 +6,8 @@ import { MotionConfig } from "motion/react";
 import { ArrowLeft, BadgeCheck, CalendarDays, ChevronLeft, ChevronRight, MapPin, MessageCircle, ShieldCheck } from "lucide-react";
 import { useRef, useState } from "react";
 import { ikUrl } from "@/lib/imagekit";
-import { formatMileage, formatPrice, isListed, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
+import { formatMileage, formatPrice, isListed, vehicleAlt, vehicleTitle, VEHICLE_STATUS_LABEL, type Vehicle } from "@/lib/inventory";
+import { countryPath, makePath } from "@/lib/countries";
 import { useInventory } from "@/lib/useInventory";
 import { ScheduleVisitSheet, type VisitMode } from "./ScheduleVisitSheet";
 import { VehicleCard } from "./VehicleCard";
@@ -36,13 +37,23 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
     );
   }
 
-  const similar = vehicles.filter((v) => v.id !== car.id && v.category === car.category && isListed(v)).slice(0, 4);
   const sold = car.status === "sold";
+  const similar = similarTo(car, vehicles);
 
   return (
     <MotionConfig reducedMotion="user">
       <Shell>
-        <Breadcrumb items={[{ name: "Inicio", href: "/" }, { name: "Catálogo", href: "/cars" }, { name: `${car.year} ${vehicleTitle(car)}` }]} />
+        <Breadcrumb
+          items={[
+            { name: "Inicio", href: "/" },
+            { name: car.country, href: countryPath(car.country) },
+            { name: car.make, href: makePath(car.country, car.make) },
+            { name: `${car.year} ${vehicleTitle(car)}` },
+          ]}
+        />
+
+        {/* Sold: no dead end — explain, offer similar cars and a "similar model" visit */}
+        {sold && <SoldNotice car={car} similar={similar} onSimilarVisit={() => setMode("similar")} />}
 
         {/*
           One sale header (single <h1>): below the gallery on phones/tablets,
@@ -103,11 +114,10 @@ export function CarDetail({ id, initialVehicles }: { id: string; initialVehicles
             </p>
             <button
               type="button"
-              disabled={sold}
-              onClick={() => setMode("visit")}
+              onClick={() => setMode(sold ? "similar" : "visit")}
               className="press h-[52px] flex-1 rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#C7C7CC]"
             >
-              {sold ? "Vendido" : "Agendar visita"}
+              {sold ? "Agendar visita por un similar" : "Agendar visita"}
             </button>
           </div>
         </div>
@@ -161,7 +171,7 @@ function SaleHeader({ car }: { car: Vehicle }) {
       {/* h1 = "{Year} {Make} {Model} {Trim}" (trim omitted when the model already contains it) */}
       <h1 className="t-h1-detail mt-2 sm:mt-3">
         <span className="block text-[13.5px] font-medium tracking-normal text-muted tabular-nums">
-          {car.year} · {car.make}
+          {car.year} {car.make}
         </span>
         <span className="sr-only"> </span>
         {car.model}
@@ -179,11 +189,10 @@ function Actions({ car, sold, onOpen }: { car: Vehicle; sold: boolean; onOpen: (
     <>
       <button
         type="button"
-        disabled={sold}
-        onClick={() => onOpen("visit")}
+        onClick={() => onOpen(sold ? "similar" : "visit")}
         className="press h-[52px] rounded-[16px] bg-ink text-[16px] font-semibold text-white disabled:bg-[#C7C7CC]"
       >
-        {sold ? "Este auto ya se vendió" : "Agendar visita"}
+        {sold ? "Agendar visita por un modelo similar" : "Agendar visita"}
       </button>
       {!sold && (
         <button type="button" onClick={() => onOpen("inquiry")} className="press h-12 rounded-[16px] bg-surface text-[15px] font-semibold text-ink">
@@ -240,8 +249,6 @@ function Gallery({ car }: { car: Vehicle }) {
   const images = car.images.length ? car.images : [""];
   const scroller = useRef<HTMLDivElement>(null);
   const [index, setIndex] = useState(0);
-  // Descriptive, keyword-accurate alt text (e.g. "2025 Porsche 911 GT3 a la venta en Argentina").
-  const title = `${car.year} ${vehicleTitle(car)}${displayTrim(car) ? ` ${displayTrim(car)}` : ""} a la venta en ${car.location}`;
 
   function go(i: number) {
     const el = scroller.current;
@@ -261,10 +268,10 @@ function Gallery({ car }: { car: Vehicle }) {
           {images.map((src, i) => (
             <div key={`${src}-${i}`} className="relative h-full w-full shrink-0 snap-center" aria-roledescription="diapositiva" aria-label={`${i + 1} de ${images.length}`}>
               {src.startsWith("/") ? (
-                <Image src={src} alt={i === 0 ? title : `${title} — foto ${i + 1}`} fill preload={i === 0} sizes="(max-width: 1023px) 100vw, 780px" className="object-cover" />
+                <Image src={src} alt={vehicleAlt(car, i + 1)} fill preload={i === 0} sizes="(max-width: 1023px) 100vw, 780px" className="object-cover" />
               ) : src ? (
                 // eslint-disable-next-line @next/next/no-img-element
-                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={`${title} — foto ${i + 1}`} width={1600} height={1000} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} className="size-full object-cover" />
+                <img src={ikUrl(src, { w: 1600, h: 1000, fo: "auto" })} alt={vehicleAlt(car, i + 1)} width={1600} height={1000} loading={i === 0 ? "eager" : "lazy"} fetchPriority={i === 0 ? "high" : "auto"} className="size-full object-cover" />
               ) : null}
             </div>
           ))}
@@ -322,5 +329,54 @@ export function CarDetailSkeleton() {
         <div className="mt-3 h-8 w-1/3 animate-pulse rounded-[8px] bg-surface motion-reduce:animate-none" />
       </div>
     </div>
+  );
+}
+
+/** Similar listed cars: same make in the same country, then same category in the country, then same make elsewhere. */
+function similarTo(car: Vehicle, vehicles: Vehicle[]) {
+  const pool = vehicles.filter((v) => v.id !== car.id && isListed(v));
+  const ranked = [
+    ...pool.filter((v) => v.make === car.make && v.country === car.country),
+    ...pool.filter((v) => v.category === car.category && v.country === car.country),
+    ...pool.filter((v) => v.make === car.make),
+    ...pool.filter((v) => v.category === car.category),
+  ];
+  return [...new Map(ranked.map((v) => [v.id, v])).values()].slice(0, 4);
+}
+
+function SoldNotice({ car, similar, onSimilarVisit }: { car: Vehicle; similar: Vehicle[]; onSimilarVisit: () => void }) {
+  return (
+    <section aria-labelledby="sold-title" className="mb-4 rounded-[22px] border border-black/[0.06] bg-surface-2 p-4 sm:mb-8 sm:p-6">
+      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+        <div>
+          <p className="inline-flex h-6 items-center gap-1.5 rounded-full bg-[#16A34A]/10 px-2.5 text-[12px] font-semibold text-[#15803D]">
+            <span aria-hidden className="size-1.5 rounded-full bg-current" /> Vendido
+          </p>
+          <h2 id="sold-title" className="t-h2 mt-2">
+            Vehículo vendido
+          </h2>
+          <p className="t-lead mt-1">
+            Este {vehicleTitle(car)} ya tiene dueño. Te mostramos unidades similares disponibles en {car.country}, o agendá una visita y te
+            ayudamos a encontrar uno igual.
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={onSimilarVisit}
+          className="press flex h-12 shrink-0 items-center justify-center rounded-[14px] bg-ink px-5 text-[15px] font-semibold text-white"
+        >
+          Agendar visita por un modelo similar
+        </button>
+      </div>
+      {similar.length > 0 && (
+        <ul className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-4 sm:gap-6">
+          {similar.map((v) => (
+            <li key={v.id} className="min-w-0">
+              <VehicleCard car={v} />
+            </li>
+          ))}
+        </ul>
+      )}
+    </section>
   );
 }

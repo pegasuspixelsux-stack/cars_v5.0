@@ -22,6 +22,7 @@ import { deleteFromImageKit } from "@/lib/imagekit";
 import { firestore, isFirebaseConfigured } from "@/lib/firebase";
 import { SAMPLE_NOW, SAMPLE_VEHICLES, type Vehicle, type VehicleStatus } from "@/lib/inventory";
 import { num, str, toDate, toVehicle } from "@/lib/vehicleConvert";
+import { isCountryName } from "@/lib/countries";
 import { LEAD_STAGES, readDemoLeads, SAMPLE_LEADS, type Lead, type LeadStage } from "@/lib/leads";
 import { updateDemoVehicles, useDemoVehicles } from "@/lib/demoVehicles";
 import { SAMPLE_USERS, type TeamUser } from "./data";
@@ -73,6 +74,11 @@ function toLead(id: string, d: DocumentData): Lead {
     vehicleTitle: str(d.vehicleTitle),
     vehiclePrice: num(d.vehiclePrice),
     vehicleImage: str(d.vehicleImage),
+    dealerId: str(d.dealerId),
+    dealerName: str(d.dealerName),
+    country: isCountryName(d.country) ? d.country : "",
+    landingPath: str(d.landingPath),
+    sourcePath: str(d.sourcePath),
     stage,
     appointmentDate: d.appointmentDate ? toDate(d.appointmentDate) : null,
     appointmentSlot: d.appointmentSlot ?? null,

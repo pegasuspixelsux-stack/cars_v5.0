@@ -26,6 +26,7 @@ export function LeadsPipeline() {
   const [view, setView] = useState<View>("board");
   const [query, setQuery] = useState("");
   const [stepFilter, setStepFilter] = useState<number | "all">("all");
+  const [countryFilter, setCountryFilter] = useState<"all" | "Uruguay" | "Argentina">("all");
   const [openId, setOpenId] = useState<string | null>(null);
 
   const filtered = useMemo(() => {
@@ -33,9 +34,10 @@ export function LeadsPipeline() {
     return leads.filter(
       (l) =>
         (!q || [l.customerName, l.phone, l.email, l.vehicleTitle].some((s) => s.toLowerCase().includes(q))) &&
-        (stepFilter === "all" || STAGE_STEP[l.stage] === stepFilter),
+        (stepFilter === "all" || STAGE_STEP[l.stage] === stepFilter) &&
+        (countryFilter === "all" || l.country === countryFilter),
     );
-  }, [leads, query, stepFilter]);
+  }, [leads, query, stepFilter, countryFilter]);
 
   const open = leads.find((l) => l.id === openId) ?? null;
   const advance = (l: Lead) => {
@@ -81,6 +83,16 @@ export function LeadsPipeline() {
               className="h-full w-full min-w-0 bg-transparent pr-3 pl-9 text-[15px] outline-none placeholder:text-muted focus-visible:outline-none"
             />
           </label>
+          <select
+            value={countryFilter}
+            onChange={(e) => setCountryFilter(e.target.value as typeof countryFilter)}
+            aria-label="Filtrar por país"
+            className="h-11 rounded-[12px] border border-black/[0.06] bg-white px-3 text-[14px] font-medium"
+          >
+            <option value="all">Todos los países</option>
+            <option value="Uruguay">Uruguay</option>
+            <option value="Argentina">Argentina</option>
+          </select>
           {view === "list" && (
             <select
               value={stepFilter}
@@ -331,6 +343,21 @@ function LeadDialog({ lead, onClose }: { lead: Lead; onClose: () => void }) {
             <div>
               <dt className="text-muted">Recibida</dt>
               <dd className="font-medium tabular-nums">{formatRelative(lead.createdAt, now)}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">Concesionario</dt>
+              <dd className="font-medium">{lead.dealerName || "—"}</dd>
+            </div>
+            <div>
+              <dt className="text-muted">País</dt>
+              <dd className="font-medium">{lead.country || "—"}</dd>
+            </div>
+            <div className="col-span-2">
+              <dt className="text-muted">Página de entrada</dt>
+              <dd className="truncate font-mono text-[12.5px]" title={lead.landingPath}>
+                {lead.landingPath || "—"}
+                {lead.sourcePath && lead.sourcePath !== lead.landingPath && <span className="text-muted"> → {lead.sourcePath}</span>}
+              </dd>
             </div>
             {lead.message && (
               <div className="col-span-2">

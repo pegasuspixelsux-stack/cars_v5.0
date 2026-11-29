@@ -4,6 +4,8 @@
 import { addDoc, collection, serverTimestamp, Timestamp } from "firebase/firestore";
 import { firestore, isFirebaseConfigured } from "./firebase";
 import { SAMPLE_NOW, SAMPLE_VEHICLES, vehicleTitle, type Vehicle } from "./inventory";
+import { countryPath, makePath, type CountryName } from "./countries";
+import { getAttribution } from "./attribution";
 
 export type LeadStage =
   | "new_lead"
@@ -78,6 +80,13 @@ export type Lead = {
   vehicleTitle: string;
   vehiclePrice: number;
   vehicleImage: string;
+  /** Attribution: selling showroom + market */
+  dealerId: string;
+  dealerName: string;
+  country: CountryName | "";
+  /** First page of the visitor's session, and the page the form was sent from */
+  landingPath: string;
+  sourcePath: string;
   stage: LeadStage;
   appointmentDate: Date | null;
   appointmentSlot: TimeSlot | null;
@@ -126,6 +135,12 @@ export const SAMPLE_LEADS: Lead[] = Array.from({ length: 62 }, (_, i) => {
     vehicleTitle: `${v.year} ${vehicleTitle(v)}`,
     vehiclePrice: v.price,
     vehicleImage: v.images[0],
+    dealerId: v.dealerId,
+    dealerName: v.dealerName,
+    country: v.country,
+    // Spread of realistic entry pages so attribution reports have data in demo mode
+    landingPath: [`/cars/${v.id}`, makePath(v.country, v.make), countryPath(v.country), "/", `/cars/${v.id}`][i % 5],
+    sourcePath: `/cars/${v.id}`,
     stage,
     appointmentDate,
     appointmentSlot: appointmentDate ? slot.id : null,
@@ -148,6 +163,8 @@ export type NewLeadInput = {
   vehicle: Vehicle | null;
   /** Shown as the "car" line for general inquiries, e.g. "Consulta general · Uruguay" */
   subject?: string;
+  /** Showroom for general inquiries (vehicle leads use the vehicle's dealer) */
+  dealer?: { id: string; name: string; country: CountryName } | null;
 };
 
 const DEMO_KEY = "luxora:demo-leads";
@@ -162,9 +179,14 @@ export async function createLead(input: NewLeadInput): Promise<void> {
     message: input.message.trim(),
     notes: "",
     vehicleId: input.vehicle?.id ?? "",
-    vehicleTitle: input.vehicle ? `${input.vehicle.year} ${vehicleTitle(input.vehicle)}` : (input.subject ?? "Consulta general"),
+    // A subject overrides the title (e.g. "Modelo similar a 2025 Porsche 911 GT3") while keeping the vehicle link.
+    vehicleTitle: input.subject ?? (input.vehicle ? `${input.vehicle.year} ${vehicleTitle(input.vehicle)}` : "Consulta general"),
     vehiclePrice: input.vehicle?.price ?? 0,
     vehicleImage: input.vehicle?.images[0] ?? "",
+    dealerId: input.vehicle?.dealerId ?? input.dealer?.id ?? "",
+    dealerName: input.vehicle?.dealerName ?? input.dealer?.name ?? "",
+    country: (input.vehicle?.country ?? input.dealer?.country ?? "") as CountryName | "",
+    ...getAttribution(),
     stage,
     appointmentSlot: input.appointmentSlot,
   };

@@ -55,7 +55,7 @@ export const CATALOG: CatalogModel[] = [
 
   // Sedanes
   { id: "bmw-7-series", name: "BMW Serie 7", brand: "BMW", category: "Sedanes", location: "Argentina", verified: true, image: "/cars/bmw-7-series.jpg", seats: 5, horsepower: 375, zeroToHundred: 5.4, fuel: "Nafta", transmission: "Automática" },
-  { id: "porsche-panamera", name: "Porsche Panamera Turbo", brand: "Porsche", category: "Sedanes", location: "Uruguay", verified: true, image: "/cars/porsche-panamera.jpg", seats: 4, horsepower: 621, zeroToHundred: 3.1, fuel: "Nafta", transmission: "Doble embrague" },
+  { id: "porsche-panamera", name: "Porsche Panamera", brand: "Porsche", category: "Sedanes", location: "Uruguay", verified: true, image: "/cars/porsche-panamera.jpg", seats: 4, horsepower: 621, zeroToHundred: 3.1, fuel: "Nafta", transmission: "Doble embrague" },
   { id: "bmw-m5-competition", name: "BMW M5 Competition", brand: "BMW", category: "Sedanes", location: "Argentina", verified: false, image: "/cars/bmw-m5-competition.jpg", seats: 5, horsepower: 617, zeroToHundred: 3.3, fuel: "Nafta", transmission: "Automática" },
   { id: "audi-rs7-sportback", name: "Audi RS7 Sportback", brand: "Audi", category: "Sedanes", location: "Uruguay", verified: true, image: "/cars/audi-rs7-sportback.jpg", seats: 5, horsepower: 591, zeroToHundred: 3.6, fuel: "Nafta", transmission: "Automática" },
   { id: "tesla-model-3", name: "Tesla Model 3 Performance", brand: "Tesla", category: "Sedanes", location: "Argentina", verified: true, image: "/cars/tesla-model-3.jpg", seats: 5, horsepower: 510, zeroToHundred: 3.1, fuel: "Eléctrico", transmission: "Automática" },

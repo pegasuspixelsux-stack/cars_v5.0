@@ -3,6 +3,8 @@
  * and the dealer dashboard. Everything here is a car FOR SALE.
  */
 import { CATALOG, type Category, type Location } from "./catalog";
+import type { CountryName } from "./countries";
+import { SAMPLE_LOCATIONS, dealerNameOf } from "./locationsData";
 
 export type VehicleStatus = "available" | "reserved" | "sold";
 
@@ -29,6 +31,12 @@ export type Vehicle = {
   published: boolean;
   verified: boolean;
   location: Location;
+  /** Market the car is sold in */
+  country: CountryName;
+  city: string;
+  /** Selling showroom (location id) and its public name */
+  dealerId: string;
+  dealerName: string;
   images: string[];
   imageFileIds?: string[];
   createdAt: Date;
@@ -41,6 +49,16 @@ export const VEHICLE_STATUS_LABEL: Record<VehicleStatus, string> = {
 };
 
 export const vehicleTitle = (v: Pick<Vehicle, "make" | "model">) => `${v.make} ${v.model}`;
+
+/** "{Year} {Make} {Model} {Trim}" (trim omitted when the model name already contains it). */
+export function vehicleFullName(v: Pick<Vehicle, "year" | "make" | "model" | "trim">) {
+  const trim = v.trim && !v.model.toLowerCase().includes(v.trim.toLowerCase()) ? ` ${v.trim}` : "";
+  return `${v.year} ${v.make} ${v.model}${trim}`;
+}
+
+/** Descriptive image alt: "{Year} {Make} {Model} en {city}, {country} - {dealerName}". */
+export const vehicleAlt = (v: Vehicle, photo?: number) =>
+  `${v.year} ${v.make} ${v.model} en ${v.city || v.location}, ${v.country} - ${v.dealerName}${photo && photo > 1 ? ` (foto ${photo})` : ""}`;
 
 /** Listed on the storefront: published and not sold. */
 export const isListed = (v: Pick<Vehicle, "published" | "status">) => v.published !== false && v.status !== "sold";
@@ -60,23 +78,23 @@ const SPECS: Record<string, Spec> = {
   "lamborghini-aventador-s": { price: 417000, trim: "LP 740-4", engine: "6.5L V12", drivetrain: "AWD", colors: ["Arancio Atlas", "Nero Ade"] },
   laferrari: { price: 3500000, trim: "Hybrid", engine: "6.3L V12 hybrid", drivetrain: "RWD", colors: ["Rosso Corsa", "Nero"] },
   "mercedes-g-class": { price: 179000, trim: "G 63", engine: "4.0L V8 biturbo", drivetrain: "AWD", colors: ["Obsidian Silver", "Black Nappa"] },
-  "range-rover-autobiography": { price: 168000, trim: "Autobiography LWB", engine: "4.4L V8 twin-turbo", drivetrain: "AWD", colors: ["Santorini Black", "Ebony / Ivory"] },
+  "range-rover-autobiography": { price: 168000, trim: "LWB", engine: "4.4L V8 twin-turbo", drivetrain: "AWD", colors: ["Santorini Black", "Ebony / Ivory"] },
   "range-rover-sport": { price: 96500, trim: "HSE Dynamic", engine: "3.0L I6 diésel", drivetrain: "AWD", colors: ["Santorini Black", "Ebony"] },
   "volvo-xc60": { price: 58900, trim: "T8 Polestar", engine: "2.0L I4 híbrido enchufable", drivetrain: "AWD", colors: ["Denim Blue", "Charcoal"] },
   "ford-expedition": { price: 78500, trim: "Platinum", engine: "3.5L V6 EcoBoost", drivetrain: "4WD", colors: ["Star White", "Ebony"] },
   "ford-explorer": { price: 52900, trim: "Platinum", engine: "3.0L V6 EcoBoost", drivetrain: "4WD", colors: ["Oxford White", "Sandstone"] },
   "porsche-911-gt3": { price: 189000, trim: "GT3", engine: "4.0L flat-6", drivetrain: "RWD", colors: ["Crayon", "Black / Guards Red"] },
   "ferrari-f8-tributo": { price: 276000, trim: "Tributo", engine: "3.9L V8 twin-turbo", drivetrain: "RWD", colors: ["Rosso Corsa", "Nero"] },
-  "lamborghini-huracan-evo": { price: 248000, trim: "EVO RWD", engine: "5.2L V10", drivetrain: "RWD", colors: ["Arancio Borealis", "Nero Ade"] },
+  "lamborghini-huracan-evo": { price: 248000, trim: "RWD", engine: "5.2L V10", drivetrain: "RWD", colors: ["Arancio Borealis", "Nero Ade"] },
   "mclaren-720s": { price: 299000, trim: "Performance", engine: "4.0L V8 twin-turbo", drivetrain: "RWD", colors: ["Silica White", "Carbon Black"] },
-  "audi-r8-v10": { price: 158900, trim: "V10 performance", engine: "5.2L V10", drivetrain: "AWD", colors: ["Daytona Grey", "Black"] },
+  "audi-r8-v10": { price: 158900, trim: "Performance", engine: "5.2L V10", drivetrain: "AWD", colors: ["Daytona Grey", "Black"] },
   "bmw-m4-competition": { price: 82400, trim: "Competition", engine: "3.0L I6 twin-turbo", drivetrain: "RWD", colors: ["Toronto Red", "Black Merino"] },
   "bmw-7-series": { price: 96800, trim: "740i M Sport", engine: "3.0L I6 turbo", drivetrain: "RWD", colors: ["Bernina Grey", "Cognac"] },
   "porsche-panamera": { price: 179500, trim: "Turbo S", engine: "4.0L V8 twin-turbo", drivetrain: "AWD", colors: ["Jet Black", "Black / Chalk"] },
   "bmw-m5-competition": { price: 109900, trim: "Competition", engine: "4.4L V8 twin-turbo", drivetrain: "AWD", colors: ["Brands Hatch Grey", "Black Merino"] },
   "audi-rs7-sportback": { price: 124900, trim: "Performance", engine: "4.0L V8 twin-turbo", drivetrain: "AWD", colors: ["Nardo Grey", "Black Valcona"] },
   "tesla-model-3": { price: 46900, trim: "Performance", engine: "Eléctrico, doble motor", drivetrain: "AWD", colors: ["Pearl White", "Black"] },
-  "toyota-camry-xse": { price: 32400, trim: "XSE V6", engine: "3.5L V6", drivetrain: "FWD", colors: ["Celestial Silver", "Black / Red"] },
+  "toyota-camry-xse": { price: 32400, trim: "V6", engine: "3.5L V6", drivetrain: "FWD", colors: ["Celestial Silver", "Black / Red"] },
 };
 
 const SOLD = new Set([2, 5, 9, 12, 15, 18, 22, 26, 29, 33, 37, 40, 44, 47]);
@@ -97,6 +115,12 @@ function splitName(name: string, brand: string) {
   const make = name.startsWith(brand) || brand === "Land Rover" ? brand : name.split(" ")[0];
   const model = name.startsWith(make) ? name.slice(make.length).trim() : name;
   return { make, model: model || name };
+}
+
+/** Dealer/country fields for a showroom name (sample data). */
+function dealerFields(locationName: string) {
+  const loc = SAMPLE_LOCATIONS.find((l) => l.name === locationName) ?? SAMPLE_LOCATIONS[0];
+  return { country: loc.country, city: loc.city, dealerId: loc.id, dealerName: dealerNameOf(loc) };
 }
 
 /** 48 sample vehicles: every catalog model in 2025 and 2024 model years. */
@@ -128,6 +152,7 @@ export const SAMPLE_VEHICLES: Vehicle[] = [2025, 2024].flatMap((year, yi) =>
       published: true,
       verified: car.verified,
       location: car.location,
+      ...dealerFields(car.location),
       images: [car.image],
       createdAt: new Date(SAMPLE_NOW.getTime() - n * 13 * HOUR - 2 * HOUR),
     } satisfies Vehicle;

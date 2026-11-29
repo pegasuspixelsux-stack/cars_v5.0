@@ -8,7 +8,7 @@ import { collection, doc, getDoc, getDocs, orderBy, query } from "firebase/fires
 import { toVehicle } from "./vehicleConvert";
 import { firestore, isFirebaseConfigured } from "./firebase";
 import { SAMPLE_VEHICLES, isListed, type Vehicle } from "./inventory";
-import { SAMPLE_LOCATIONS, type DealerLocation } from "./locationsData";
+import { SAMPLE_LOCATIONS, countryOfLocation, type DealerLocation } from "./locationsData";
 
 export async function getAllVehicles(): Promise<Vehicle[]> {
   "use cache";
@@ -49,7 +49,7 @@ export async function getPublicLocations(): Promise<DealerLocation[]> {
     const snap = await getDocs(query(collection(firestore(), "locations"), orderBy("createdAt", "asc")));
     const list = snap.docs.map((d) => {
       const x = d.data();
-      return { id: d.id, name: String(x.name ?? ""), city: String(x.city ?? ""), address: String(x.address ?? ""), phone: String(x.phone ?? ""), hours: String(x.hours ?? ""), createdAt: new Date() };
+      return { id: d.id, name: String(x.name ?? ""), country: countryOfLocation(x), city: String(x.city ?? ""), address: String(x.address ?? ""), phone: String(x.phone ?? ""), hours: String(x.hours ?? ""), createdAt: new Date() };
     });
     return list.length ? list : SAMPLE_LOCATIONS;
   } catch {

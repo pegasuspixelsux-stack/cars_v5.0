@@ -3,6 +3,7 @@
 import Link from "next/link";
 import { BadgeCheck, Check, MapPin, ShieldCheck, Star } from "lucide-react";
 import { useLocations } from "@/lib/locations";
+import { countryPath } from "@/lib/countries";
 import { AccountCard } from "./AccountCard";
 import { CATEGORIES, type Category, type CategoryFilter, type Location } from "./data";
 import { SITE_LINKS } from "./MenuDrawer";
@@ -76,15 +77,15 @@ export function SiteFooter({ category, location, onCategory, onLocation, classNa
           )}
         </FooterColumn>
 
-        <FooterColumn title="Showrooms">
-          {locations.map(({ id, name }) =>
+        <FooterColumn title="Países">
+          {locations.map(({ id, name, country }) =>
             onLocation ? (
               <FooterButton key={id} active={name === location} onClick={() => onLocation(name)} icon>
                 {name}
               </FooterButton>
             ) : (
               <li key={id}>
-                <Link href="/contact#showrooms" className={LINK}>
+                <Link href={countryPath(country)} className={LINK}>
                   <MapPin size={14} strokeWidth={2.25} aria-hidden className="shrink-0" />
                   {name}
                 </Link>

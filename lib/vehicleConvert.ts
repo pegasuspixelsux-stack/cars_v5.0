@@ -1,5 +1,7 @@
 import { Timestamp, type DocumentData } from "firebase/firestore";
 import type { Vehicle } from "./inventory";
+import { isCountryName } from "./countries";
+import { slugify } from "./countries";
 
 /** Firestore → typed helpers shared by server (SSR/sitemap) and client code. */
 export function toDate(v: unknown): Date {
@@ -34,6 +36,11 @@ export function toVehicle(id: string, d: DocumentData): Vehicle {
     published: d.published !== false,
     verified: Boolean(d.verified),
     location: typeof d.location === "string" && d.location ? d.location : "Uruguay",
+    // Older documents only have `location` (which was the country name).
+    country: isCountryName(d.country) ? d.country : isCountryName(d.location) ? d.location : "Uruguay",
+    city: str(d.city),
+    dealerId: str(d.dealerId) || slugify(str(d.location) || "uruguay"),
+    dealerName: str(d.dealerName) || `LUXORA ${str(d.city) || str(d.location) || "Uruguay"}`,
     images: Array.isArray(d.images) ? d.images.filter((x: unknown) => typeof x === "string") : [],
     imageFileIds: Array.isArray(d.imageFileIds) ? d.imageFileIds : [],
     createdAt: toDate(d.createdAt),

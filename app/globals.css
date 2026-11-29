@@ -1,8 +1,9 @@
 @import "tailwindcss";
 
 @theme {
-  --font-sans: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui,
+  --font-sans: var(--font-sora), -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "Inter", "Segoe UI", system-ui,
     sans-serif;
+  --font-display: var(--font-sans);
 
   --color-ink: #070603;
   --color-ink-2: #141414;

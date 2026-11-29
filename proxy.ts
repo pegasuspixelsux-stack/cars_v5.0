@@ -16,6 +16,15 @@ export function proxy(request: NextRequest) {
     return NextResponse.redirect(url);
   }
 
+  // /autos/<country>/…: only uy and ar exist → real 404 status (not a soft 404).
+  if (pathname.startsWith("/autos/")) {
+    const code = pathname.split("/")[2];
+    if (code !== "uy" && code !== "ar") {
+      return NextResponse.rewrite(new URL("/__not-found", request.url), { status: 404 });
+    }
+    return NextResponse.next();
+  }
+
   if (pathname === "/login" && session) {
     return NextResponse.redirect(new URL("/dashboard", request.url));
   }
@@ -24,5 +33,5 @@ export function proxy(request: NextRequest) {
 }
 
 export const config = {
-  matcher: ["/dashboard/:path*", "/login"],
+  matcher: ["/dashboard/:path*", "/login", "/autos/:path*"],
 };

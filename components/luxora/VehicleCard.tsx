@@ -5,6 +5,7 @@ import Link from "next/link";
 import { BadgeCheck, MapPin } from "lucide-react";
 import { ikUrl } from "@/lib/imagekit";
 import { formatMileage, formatPrice, vehicleTitle, type Car } from "./data";
+import { vehicleAlt } from "@/lib/inventory";
 
 type Props = {
   car: Car;
@@ -16,7 +17,7 @@ export function VehicleCard({ car, eager }: Props) {
   const src = car.images[0] ?? "";
   const remote = !src.startsWith("/");
   // Descriptive alt for image search (e.g. "2025 BMW Serie 7 a la venta en Argentina").
-  const alt = `${car.year} ${title} a la venta en ${car.location}`;
+  const alt = vehicleAlt(car);
   const label = `${car.year} ${title}. ${formatPrice(car.price)}. ${formatMileage(car.mileage)}. ${car.location}${
     car.verified ? ". Verificado" : ""
   }${car.status === "reserved" ? ". Reservado" : ""}`;

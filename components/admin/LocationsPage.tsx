@@ -6,6 +6,7 @@ import { Clock, ExternalLink, Loader2, MapPin, Pencil, Phone, Plus, Trash2, X } 
 import { useEffect, useId, useRef, useState, type FormEvent } from "react";
 import { addLocation, removeLocation, updateLocation, useLocations, type DealerLocation } from "@/lib/locations";
 import { isFirebaseConfigured } from "@/lib/firebase";
+import { COUNTRIES, type CountryName } from "@/lib/countries";
 import { useDealer } from "./DealerProvider";
 import { Card } from "./ui";
 
@@ -61,7 +62,7 @@ export function LocationsPage() {
                       </span>
                       <div className="min-w-0">
                         <h3 className="t-h3 truncate">{loc.name}</h3>
-                        <p className="truncate text-[13.5px] text-muted">{loc.city || "Ciudad sin definir"}</p>
+                        <p className="truncate text-[13.5px] text-muted">{loc.city || "Ciudad sin definir"} · {loc.country}</p>
                       </div>
                     </div>
                     <button
@@ -163,6 +164,7 @@ function LocationDialog({
     const d = new FormData(e.currentTarget);
     const input = {
       name: String(d.get("name") ?? ""),
+      country: (String(d.get("country")) === "Argentina" ? "Argentina" : "Uruguay") as CountryName,
       city: String(d.get("city") ?? ""),
       address: String(d.get("address") ?? ""),
       phone: String(d.get("phone") ?? ""),
@@ -224,11 +226,21 @@ function LocationDialog({
           <div className="grid grid-cols-2 gap-3">
             <label className={label}>
               Nombre
-              <input name="name" defaultValue={location?.name} readOnly={nameLocked} placeholder="Chile" className={`${field} ${nameLocked ? "text-muted" : ""}`} />
+              <input name="name" defaultValue={location?.name} readOnly={nameLocked} placeholder="Punta del Este" className={`${field} ${nameLocked ? "text-muted" : ""}`} />
             </label>
             <label className={label}>
               Ciudad
-              <input name="city" defaultValue={location?.city} placeholder="Santiago" className={field} />
+              <input name="city" defaultValue={location?.city} placeholder="Punta del Este" className={field} />
+            </label>
+            <label className={`${label} col-span-2`}>
+              País
+              <select name="country" defaultValue={location?.country ?? "Uruguay"} className={field}>
+                {COUNTRIES.map((c) => (
+                  <option key={c.code} value={c.name}>
+                    {c.name}
+                  </option>
+                ))}
+              </select>
             </label>
           </div>
           {nameLocked && <p className="-mt-2 text-[12.5px] text-muted">El nombre no se puede cambiar mientras haya {carCount} autos publicados acá.</p>}

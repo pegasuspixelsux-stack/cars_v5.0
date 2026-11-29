@@ -6,6 +6,7 @@ import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Car, ChevronRight, Info, Landmark, Menu, MessageCircle, X, type LucideIcon } from "lucide-react";
 import { useEffect, useId, useRef, useState } from "react";
 import { AccountCard } from "./AccountCard";
+import { COUNTRIES } from "@/lib/countries";
 
 export const SITE_LINKS: { href: string; label: string; description: string; icon: LucideIcon }[] = [
   { href: "/cars", label: "Catálogo", description: "Todos los autos a la venta", icon: Car },
@@ -143,6 +144,24 @@ function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: Re
                 </motion.li>
               );
             })}
+          </ul>
+
+          {/* Markets: country landing pages */}
+          <h2 className="mt-4 px-3 text-[12px] font-semibold tracking-[0.12em] text-muted uppercase">Países</h2>
+          <ul className="mt-1 grid grid-cols-2 gap-2 px-1">
+            {COUNTRIES.map((c) => (
+              <li key={c.code}>
+                <Link
+                  href={`/${c.code}`}
+                  onClick={onClose}
+                  aria-current={pathname === `/${c.code}` ? "page" : undefined}
+                  className="press flex min-h-12 items-center gap-2 rounded-[14px] bg-surface-2 px-3 text-[15px] font-semibold text-ink hover:bg-surface"
+                >
+                  <span aria-hidden>{c.flag}</span>
+                  {c.name}
+                </Link>
+              </li>
+            ))}
           </ul>
         </nav>
 

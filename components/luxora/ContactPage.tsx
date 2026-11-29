@@ -5,7 +5,8 @@ import { AnimatePresence, motion } from "motion/react";
 import { CalendarDays, Check, Clock, Loader2, MapPin, MessageCircle, Phone } from "lucide-react";
 import { useId, useState, type FormEvent } from "react";
 import { createLead } from "@/lib/leads";
-import { useLocations } from "@/lib/locations";
+import { useLocations, type DealerLocation } from "@/lib/locations";
+import { dealerNameOf } from "@/lib/locationsData";
 import { PageShell, Panel } from "./PageShell";
 
 const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? "";
@@ -88,7 +89,7 @@ export function ContactPage() {
           </section>
         </div>
 
-        <InquiryForm locations={locations.map((l) => l.name)} />
+        <InquiryForm locations={locations.map((l) => l.name)} locationRecords={locations} />
       </div>
     </PageShell>
   );
@@ -96,7 +97,7 @@ export function ContactPage() {
 
 type Errors = Partial<Record<"name" | "phone" | "email" | "message", string>>;
 
-function InquiryForm({ locations }: { locations: string[] }) {
+function InquiryForm({ locations, locationRecords }: { locations: string[]; locationRecords: DealerLocation[] }) {
   const ids = { name: useId(), phone: useId(), email: useId(), showroom: useId(), message: useId() };
   const [errors, setErrors] = useState<Errors>({});
   const [state, setState] = useState<"form" | "sending" | "done">("form");
@@ -133,6 +134,10 @@ function InquiryForm({ locations }: { locations: string[] }) {
         appointmentSlot: null,
         vehicle: null,
         subject: `Consulta general · ${String(d.get("showroom") ?? "")}`,
+        dealer: (() => {
+          const loc = locationRecords.find((l) => l.name === String(d.get("showroom")));
+          return loc ? { id: loc.id, name: dealerNameOf(loc), country: loc.country } : null;
+        })(),
       });
       setState("done");
     } catch {
