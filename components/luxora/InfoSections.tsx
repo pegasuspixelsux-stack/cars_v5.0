@@ -6,15 +6,18 @@ import { INFO_SECTIONS, OPEN_SECTION_EVENT, type InfoSectionId } from "@/lib/inf
 import { AboutContent } from "./AboutPage";
 import { ContactContent } from "./ContactPage";
 import { FinancingContent } from "./FinancingPage";
+import { FaqContent } from "./FaqContent";
 
 const CONTENT: Record<InfoSectionId, () => ReactNode> = {
   financiacion: () => <FinancingContent />,
   nosotros: () => <AboutContent />,
   contacto: () => <ContactContent />,
+  preguntas: () => <FaqContent />,
 };
 
 /**
- * Phone only: Financiación, Sobre nosotros and Contacto as collapsible sections below the grid.
+ * Phone only: Financiación, Sobre nosotros, Contacto and Preguntas frecuentes as collapsible
+ * sections below the grid.
  * A section opens (and scrolls into view) from `#<id>` in the URL or OPEN_SECTION_EVENT.
  */
 export function InfoSections() {

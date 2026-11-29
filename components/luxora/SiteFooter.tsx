@@ -34,8 +34,9 @@ export function SiteFooter({ category, location, onCategory, onLocation, classNa
       <h2 className="sr-only">Información del sitio</h2>
       <div className="grid gap-8 sm:grid-cols-3 lg:grid-cols-[1.5fr_1fr_1fr_1fr] lg:gap-12">
         <div className="sm:col-span-3 lg:col-span-1">
-          <Link href="/" className="inline-flex min-h-11 items-center text-[20px] font-extrabold tracking-[0.08em] text-ink">
-            LUXORA
+          {/* Same wordmark as the top bar title */}
+          <Link href="/" className="inline-flex min-h-11 items-center text-[22px] leading-[1.15] font-semibold tracking-[-0.03em] whitespace-nowrap text-ink sm:text-[26px]">
+            Tu próximo auto
           </Link>
           <p className="text-[12px] font-semibold tracking-[0.16em] text-muted uppercase">Drive Luxury</p>
           <p className="mt-3 max-w-[340px] text-[14px] leading-relaxed text-muted">

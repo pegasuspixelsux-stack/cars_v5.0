@@ -1,15 +1,17 @@
-import { Info, Landmark, MessageCircle, type LucideIcon } from "lucide-react";
+import { CircleHelp, Info, Landmark, MessageCircle, type LucideIcon } from "lucide-react";
 
 /**
  * On phones the secondary pages live as collapsible sections below the grid on the
  * homepage and the catalog. Their standalone routes stay up (direct visits, desktop, SEO).
  */
-export type InfoSectionId = "financiacion" | "nosotros" | "contacto";
+export type InfoSectionId = "financiacion" | "nosotros" | "contacto" | "preguntas";
 
-export const INFO_SECTIONS: { id: InfoSectionId; path: string; label: string; description: string; icon: LucideIcon }[] = [
+/** `path`: the standalone page whose links route here on phones (FAQ has none). */
+export const INFO_SECTIONS: { id: InfoSectionId; path?: string; label: string; description: string; icon: LucideIcon }[] = [
   { id: "financiacion", path: "/financing", label: "Financiación", description: "Calculá tu cuota y entregá tu auto", icon: Landmark },
   { id: "nosotros", path: "/about", label: "Sobre nosotros", description: "Showrooms, inspecciones y publicaciones", icon: Info },
   { id: "contacto", path: "/contact", label: "Contacto", description: "Showrooms, WhatsApp y visitas", icon: MessageCircle },
+  { id: "preguntas", label: "Preguntas frecuentes", description: "Inspección, visitas, financiación y más", icon: CircleHelp },
 ];
 
 /** Pages that render the sections below their grid. */
