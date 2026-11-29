@@ -19,6 +19,20 @@ function monthlyPayment(principal: number, annualRatePct: number, months: number
 const usd = (n: number) => formatPrice(Math.round(n));
 
 export function FinancingPage() {
+  return (
+    <PageShell
+      breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Financiación" }]}
+      eyebrow="Financiación"
+      title="Tu próximo auto, en cuotas"
+      intro="Calculá una cuota estimada, entregá tu auto actual como parte de pago y coordiná la financiación con nuestro equipo en el showroom."
+    >
+      <FinancingContent />
+    </PageShell>
+  );
+}
+
+/** Calculator + "Cómo funciona": shared by /financing and the phone section on home/catalog. */
+export function FinancingContent() {
   const ids = { price: useId(), down: useId(), rate: useId(), trade: useId() };
   const [price, setPrice] = useState(95000);
   const [downPct, setDownPct] = useState(30);
@@ -36,12 +50,7 @@ export function FinancingPage() {
   const field = "h-12 w-full rounded-[14px] bg-surface px-4 text-[16px] text-ink tabular-nums outline-none focus:shadow-[0_0_0_2px_rgba(0,122,255,0.45)]";
 
   return (
-    <PageShell
-      breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Financiación" }]}
-      eyebrow="Financiación"
-      title="Tu próximo auto, en cuotas"
-      intro="Calculá una cuota estimada, entregá tu auto actual como parte de pago y coordiná la financiación con nuestro equipo en el showroom."
-    >
+    <>
       <div className="grid gap-2 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_400px] lg:gap-8">
         {/* Estimator */}
         <Panel className="p-5 sm:p-7">
@@ -155,7 +164,7 @@ export function FinancingPage() {
           ))}
         </ol>
       </section>
-    </PageShell>
+    </>
   );
 }
 

@@ -4,9 +4,11 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { AnimatePresence, MotionConfig, motion } from "motion/react";
 import { Car, ChevronRight, Info, Landmark, Menu, MessageCircle, X, type LucideIcon } from "lucide-react";
-import { useEffect, useId, useRef, useState } from "react";
+import { useEffect, useId, useRef, useState, useSyncExternalStore } from "react";
+import { createPortal } from "react-dom";
 import { AccountCard } from "./AccountCard";
 import { COUNTRIES } from "@/lib/countries";
+import { OPEN_SECTION_EVENT } from "@/lib/infoSections";
 
 export const SITE_LINKS: { href: string; label: string; description: string; icon: LucideIcon }[] = [
   { href: "/cars", label: "Catálogo", description: "Todos los autos a la venta", icon: Car },
@@ -15,12 +17,16 @@ export const SITE_LINKS: { href: string; label: string; description: string; ico
   { href: "/contact", label: "Contacto", description: "Showrooms, WhatsApp y visitas", icon: MessageCircle },
 ];
 
+const noopSubscribe = () => () => {};
+
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 /** Top-right burger button + its slide-over navigation drawer. */
 export function BurgerMenu({ className = "" }: { className?: string }) {
   const [open, setOpen] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  // Portal target only exists on the client; false during SSR + hydration.
+  const mounted = useSyncExternalStore(noopSubscribe, () => true, () => false);
   return (
     <>
       <button
@@ -35,7 +41,13 @@ export function BurgerMenu({ className = "" }: { className?: string }) {
         <Menu size={20} strokeWidth={2.1} aria-hidden />
       </button>
       <MotionConfig reducedMotion="user">
-        <AnimatePresence>{open && <Drawer onClose={() => setOpen(false)} returnFocus={triggerRef} />}</AnimatePresence>
+        {/* Portal to <body>: the trigger lives in a sticky header whose backdrop-filter would otherwise
+            become the drawer's containing block (clipping it to the header) and trap it under the bottom nav. */}
+        {mounted &&
+          createPortal(
+            <AnimatePresence>{open && <Drawer onClose={() => setOpen(false)} returnFocus={triggerRef} />}</AnimatePresence>,
+            document.body,
+          )}
       </MotionConfig>
     </>
   );
@@ -70,8 +82,11 @@ function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: Re
       }
     };
     window.addEventListener("keydown", onKey);
+    // Phone section links are intercepted before the link's own handler runs; close on those too.
+    window.addEventListener(OPEN_SECTION_EVENT, onClose);
     return () => {
       window.removeEventListener("keydown", onKey);
+      window.removeEventListener(OPEN_SECTION_EVENT, onClose);
       html.style.overflow = "";
       trigger?.focus({ preventScroll: true });
     };
@@ -100,8 +115,8 @@ function Drawer({ onClose, returnFocus }: { onClose: () => void; returnFocus: Re
         transition={SPRING}
       >
         <div className="flex h-16 shrink-0 items-center justify-between pr-3 pl-5">
-          <p id={titleId} className="text-[17px] font-extrabold tracking-[0.08em]">
-            LUXORA
+          <p id={titleId} className="text-[19px] font-semibold tracking-[-0.03em]">
+            Tu próximo auto
           </p>
           <button
             type="button"

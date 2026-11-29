@@ -8,11 +8,6 @@ import { isListed } from "@/lib/inventory";
 import { PageShell, Panel } from "./PageShell";
 
 export function AboutPage() {
-  const { vehicles } = useInventory();
-  const { locations } = useLocations();
-  const forSale = vehicles.filter(isListed).length;
-  const verified = vehicles.filter((v) => isListed(v) && v.verified).length;
-
   return (
     <PageShell
       breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Sobre nosotros" }]}
@@ -20,6 +15,20 @@ export function AboutPage() {
       title="Autos de lujo, comprados con confianza"
       intro="LUXORA reúne autos de lujo, deportivos y SUVs a la venta en una red de showrooms en Uruguay y Argentina. Cada auto se inspecciona antes de publicarse, para que puedas elegir con tranquilidad."
     >
+      <AboutContent />
+    </PageShell>
+  );
+}
+
+/** Figures, showrooms and process: shared by /about and the phone section on home/catalog. */
+export function AboutContent() {
+  const { vehicles } = useInventory();
+  const { locations } = useLocations();
+  const forSale = vehicles.filter(isListed).length;
+  const verified = vehicles.filter((v) => isListed(v) && v.verified).length;
+
+  return (
+    <>
       {/* Live figures from the catalog */}
       <dl className="grid grid-cols-3 gap-2 sm:gap-6 lg:gap-8">
         {[
@@ -92,6 +101,6 @@ export function AboutPage() {
           Contactanos
         </Link>
       </div>
-    </PageShell>
+    </>
   );
 }

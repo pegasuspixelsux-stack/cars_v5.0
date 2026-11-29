@@ -7,6 +7,7 @@ import { CategoryChips } from "./CategoryChips";
 import { ALL_CARS, inCategory, mixByCategory, type CategoryFilter } from "./data";
 import { PageShell } from "./PageShell";
 import { VehicleGrid } from "./VehicleGrid";
+import { InfoSections } from "./InfoSections";
 
 export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] }) {
   const { vehicles } = useInventory(initialVehicles);
@@ -36,6 +37,8 @@ export function CatalogPage({ initialVehicles }: { initialVehicles: Vehicle[] })
           emptyState={{ hint: "No hay autos en esta categoría por ahora.", actionLabel: "Ver todos", onAction: () => setCategory(ALL_CARS) }}
         />
       </section>
+
+      <InfoSections />
     </PageShell>
   );
 }

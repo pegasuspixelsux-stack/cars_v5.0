@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from "next";
 import { Sora } from "next/font/google";
 import { SITE } from "@/lib/site";
 import { AttributionTracker } from "@/components/AttributionTracker";
+import { SectionLinkRouter } from "@/components/luxora/SectionLinkRouter";
 import "./globals.css";
 
 // Site-wide typeface (body + headings), exposed as --font-sora for --font-sans.
@@ -31,6 +32,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <body>
         {children}
         <AttributionTracker />
+        <SectionLinkRouter />
       </body>
     </html>
   );

@@ -13,8 +13,6 @@ const WHATSAPP = process.env.NEXT_PUBLIC_DEALER_WHATSAPP?.replace(/\D/g, "") ?? 
 const SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
 export function ContactPage() {
-  const { locations } = useLocations();
-
   return (
     <PageShell
       breadcrumb={[{ name: "Inicio", href: "/" }, { name: "Contacto" }]}
@@ -22,6 +20,17 @@ export function ContactPage() {
       title="Hablemos de tu próximo auto"
       intro="Escribinos, llamá a tu showroom más cercano o agendá una visita desde la ficha de cualquier auto."
     >
+      <ContactContent />
+    </PageShell>
+  );
+}
+
+/** Quick actions, showrooms and inquiry form: shared by /contact and the phone section on home/catalog. */
+export function ContactContent() {
+  const { locations } = useLocations();
+
+  return (
+    <>
       <div className="grid gap-2 sm:gap-6 lg:grid-cols-[minmax(0,1fr)_420px] lg:gap-8">
         <div className="flex flex-col gap-2 sm:gap-4">
           {/* Quick actions */}
@@ -91,7 +100,7 @@ export function ContactPage() {
 
         <InquiryForm locations={locations.map((l) => l.name)} locationRecords={locations} />
       </div>
-    </PageShell>
+    </>
   );
 }
 

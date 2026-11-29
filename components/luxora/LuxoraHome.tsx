@@ -5,7 +5,7 @@ import { HeroBanner } from "./HeroBanner";
 import { FeaturedGrid } from "./FeaturedGrid";
 import { SiteFooter } from "./SiteFooter";
 import { BellRing, Check, ChevronRight, MapPin, Sparkles } from "lucide-react";
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
   CATEGORIES,
@@ -34,6 +34,19 @@ import { useInventory } from "@/lib/useInventory";
 import { isListed, type Vehicle } from "@/lib/inventory";
 import { DEFAULT_LOCATION, useLocations } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
+import { InfoSections } from "./InfoSections";
+import { OPEN_SECTION_EVENT } from "@/lib/infoSections";
+
+const COLUMNS_KEY = "luxora:columns";
+const readColumns = (): 1 | 2 => (localStorage.getItem(COLUMNS_KEY) === "1" ? 1 : 2);
+const subscribeColumns = (cb: () => void) => {
+  window.addEventListener(COLUMNS_KEY, cb);
+  window.addEventListener("storage", cb);
+  return () => {
+    window.removeEventListener(COLUMNS_KEY, cb);
+    window.removeEventListener("storage", cb);
+  };
+};
 
 type OpenSheet = "filters" | "location" | "notifications" | null;
 
@@ -56,16 +69,26 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
   const forSale = useMemo(() => mixByCategory(vehicles.filter(isListed)), [vehicles]);
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
   // Phone results layout (1 or 2 columns), remembered across visits.
-  const [columns, setColumns] = useState<1 | 2>(2);
-  useEffect(() => {
-    if (localStorage.getItem("luxora:columns") === "1") setColumns(1);
-  }, []);
+  const columns = useSyncExternalStore(subscribeColumns, readColumns, () => 2 as const);
   const changeColumns = useCallback((c: 1 | 2) => {
-    setColumns(c);
-    localStorage.setItem("luxora:columns", String(c));
+    localStorage.setItem(COLUMNS_KEY, String(c));
+    window.dispatchEvent(new Event(COLUMNS_KEY));
   }, []);
 
   const closeSheet = useCallback(() => setSheet(null), []);
+
+  // Section links (Financiación, Contacto…) from another tab: switch to Inicio, where the
+  // sections render, then replay the event once they've mounted.
+  useEffect(() => {
+    if (tab === "home") return;
+    const onOpen = (e: Event) => {
+      setTab("home");
+      const { detail } = e as CustomEvent;
+      requestAnimationFrame(() => window.dispatchEvent(new CustomEvent(OPEN_SECTION_EVENT, { detail })));
+    };
+    window.addEventListener(OPEN_SECTION_EVENT, onOpen);
+    return () => window.removeEventListener(OPEN_SECTION_EVENT, onOpen);
+  }, [tab]);
 
   const countFor = useCallback(
     (f: Filters, cat: CategoryFilter = category) =>
@@ -173,6 +196,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                       </div>
                     )}
                   </section>
+
+                  <InfoSections />
                 </>
               ) : (
                 tab === "appointments" ? (
