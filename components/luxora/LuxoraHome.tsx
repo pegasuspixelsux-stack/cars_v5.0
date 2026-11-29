@@ -4,7 +4,7 @@ import { MotionConfig } from "motion/react";
 import { HeroBanner } from "./HeroBanner";
 import { FeaturedGrid } from "./FeaturedGrid";
 import { SiteFooter } from "./SiteFooter";
-import { BellRing, Check, ChevronRight, MapPin, Sparkles } from "lucide-react";
+import { ChevronRight } from "lucide-react";
 import { useCallback, useEffect, useMemo, useState, useSyncExternalStore } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
@@ -22,9 +22,9 @@ import {
   type Location,
 } from "./data";
 import { FilterSheet } from "./FilterSheet";
-import { FloatingBottomNav, TABS, type Tab } from "./FloatingBottomNav";
+import { FloatingBottomNav, PENDING_TAB_KEY, TABS, type Tab } from "./FloatingBottomNav";
+import { LocationSheet, NOTIFICATIONS, NotificationsSheet } from "./HeaderSheets";
 import { SearchFilterBar } from "./SearchFilterBar";
-import { Sheet } from "./Sheet";
 import { TopHeader } from "./TopHeader";
 import { MyVisits } from "./MyVisits";
 import { AccountCard } from "./AccountCard";
@@ -32,7 +32,7 @@ import { SITE_LINKS } from "./MenuDrawer";
 import Link from "next/link";
 import { useInventory } from "@/lib/useInventory";
 import { isListed, type Vehicle } from "@/lib/inventory";
-import { DEFAULT_LOCATION, useLocations } from "@/lib/locations";
+import { DEFAULT_LOCATION } from "@/lib/locations";
 import { VehicleGrid } from "./VehicleGrid";
 import { InfoSections } from "./InfoSections";
 import { OPEN_SECTION_EVENT } from "@/lib/infoSections";
@@ -50,10 +50,6 @@ const subscribeColumns = (cb: () => void) => {
 
 type OpenSheet = "filters" | "location" | "notifications" | null;
 
-const NOTIFICATIONS = [
-  { id: 1, title: "Fin de semana en el showroom", body: "Probá cualquier deportivo este sábado: agendá una visita para reservar tu horario.", time: "2 h" },
-  { id: 2, title: "Recién llegado a Argentina", body: "Un Range Rover Autobiography 2025 ya está a la venta en nuestro showroom de Buenos Aires.", time: "1 d" },
-];
 
 export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } = {}) {
   const [tab, setTab] = useState<Tab>("home");
@@ -62,7 +58,6 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
   const [query, setQuery] = useState("");
   const [filters, setFilters] = useState<Filters>(DEFAULT_FILTERS);
   const [location, setLocation] = useState<Location>(DEFAULT_LOCATION);
-  const { locations } = useLocations();
   const [sheet, setSheet] = useState<OpenSheet>(null);
   const { vehicles } = useInventory(initialVehicles);
   // Sold cars stay in the dashboard but are not listed on the storefront.
@@ -76,6 +71,14 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
   }, []);
 
   const closeSheet = useCallback(() => setSheet(null), []);
+
+  // A tab picked from another page's nav (e.g. the catalog) is handed over via sessionStorage.
+  useEffect(() => {
+    const pending = sessionStorage.getItem(PENDING_TAB_KEY);
+    if (!pending) return;
+    sessionStorage.removeItem(PENDING_TAB_KEY);
+    if (TABS.some((t) => t.id === pending)) queueMicrotask(() => setTab(pending as Tab));
+  }, []);
 
   // Section links (Financiación, Contacto…) from another tab: switch to Inicio, where the
   // sections render, then replay the event once they've mounted.
@@ -239,58 +242,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
             }}
           />
 
-          <Sheet open={sheet === "location"} onClose={closeSheet} title="Elegí una ubicación">
-            <div role="radiogroup" aria-label="Ubicación" className="-mx-2 flex flex-col">
-              {locations.map(({ id, name: loc, city }) => {
-                const active = loc === location;
-                const count = forSale.filter((c) => c.location === loc).length;
-                return (
-                  <button
-                    key={id}
-                    type="button"
-                    role="radio"
-                    aria-checked={active}
-                    onClick={() => {
-                      setLocation(loc);
-                      setSheet(null);
-                    }}
-                    className="flex min-h-14 items-center gap-3 rounded-[14px] px-2 text-left transition-colors duration-150 hover:bg-surface-2"
-                  >
-                    <span className="grid size-9 shrink-0 place-items-center rounded-full bg-surface text-ink">
-                      <MapPin size={17} strokeWidth={2.25} aria-hidden />
-                    </span>
-                    <span className="min-w-0 flex-1">
-                      <span className="block text-[15px] font-semibold tracking-[-0.01em] text-ink">{loc}</span>
-                      <span className="block text-[13px] text-muted tabular-nums">
-                        {city ? `${city} · ` : ""}
-                        {count} {count === 1 ? "auto" : "autos"} a la venta
-                      </span>
-                    </span>
-                    {active && <Check size={20} strokeWidth={2.5} aria-hidden className="text-accent" />}
-                  </button>
-                );
-              })}
-            </div>
-          </Sheet>
-
-          <Sheet open={sheet === "notifications"} onClose={closeSheet} title="Notificaciones">
-            <ul className="flex flex-col gap-2">
-              {NOTIFICATIONS.map((n) => (
-                <li key={n.id} className="flex gap-3 rounded-[16px] bg-surface-2 p-3.5">
-                  <span className="grid size-9 shrink-0 place-items-center rounded-full bg-white text-ink">
-                    {n.id === 1 ? <Sparkles size={17} aria-hidden /> : <BellRing size={17} aria-hidden />}
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-baseline justify-between gap-2">
-                      <p className="text-[15px] font-semibold tracking-[-0.01em] text-ink">{n.title}</p>
-                      <p className="text-[12px] text-muted tabular-nums">{n.time}</p>
-                    </div>
-                    <p className="mt-0.5 text-[13.5px] leading-snug text-muted">{n.body}</p>
-                  </div>
-                </li>
-              ))}
-            </ul>
-          </Sheet>
+          <LocationSheet open={sheet === "location"} onClose={closeSheet} value={location} onChange={setLocation} cars={forSale} />
+          <NotificationsSheet open={sheet === "notifications"} onClose={closeSheet} />
 
         </div>
       </div>

@@ -12,8 +12,12 @@ export const TABS: { id: Tab; label: string; icon: LucideIcon }[] = [
   { id: "profile", label: "Perfil", icon: UserRound },
 ];
 
+/** sessionStorage key: a tab chosen on another page, applied when the homepage mounts. */
+export const PENDING_TAB_KEY = "luxora:pending-tab";
+
 type Props = {
-  value: Tab;
+  /** null on pages outside the homepage tabs (e.g. the catalog). */
+  value: Tab | null;
   onChange: (t: Tab) => void;
   /** Desktop: frosted-glass pill with light text, for sitting on the hero-colored header. */
   glass?: boolean;
