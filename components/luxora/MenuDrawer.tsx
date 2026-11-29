@@ -30,7 +30,7 @@ export function BurgerMenu({ className = "" }: { className?: string }) {
         aria-label="Abrir menú"
         aria-haspopup="dialog"
         aria-expanded={open}
-        className={`press press-strong grid size-11 place-items-center rounded-full bg-surface-2 text-ink transition-colors duration-150 hover:bg-surface ${className}`}
+        className={`press press-strong grid size-11 place-items-center rounded-full text-ink transition-colors duration-150 hover:bg-black/5 ${className}`}
       >
         <Menu size={20} strokeWidth={2.1} aria-hidden />
       </button>

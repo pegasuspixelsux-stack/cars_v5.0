@@ -1,3 +1,4 @@
+import type { Viewport } from "next";
 import { LuxoraHome } from "@/components/luxora/LuxoraHome";
 import { getListedVehicles, getPublicLocations } from "@/lib/serverInventory";
 import { absoluteUrl, jsonLd, pageMetadata, SITE } from "@/lib/site";
@@ -8,6 +9,15 @@ export const metadata = pageMetadata({
     "Comprá autos de lujo, deportivos y SUVs en Uruguay y Argentina. Inspección de 150 puntos, historial verificado, financiación y visitas al showroom.",
   path: "/",
 });
+
+// Browser chrome matches the hero before hydration (TopHeader keeps it in sync on scroll).
+export const viewport: Viewport = {
+  themeColor: [
+    { media: "(max-width: 639px)", color: "#304056" },
+    { media: "(min-width: 640px) and (max-width: 1023px)", color: "#ffffff" },
+    { media: "(min-width: 1024px)", color: "#6A8DBD" },
+  ],
+};
 
 export default async function Home() {
   // Server-rendered inventory so the grid is in the initial HTML for crawlers.

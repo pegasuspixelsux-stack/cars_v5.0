@@ -9,8 +9,6 @@ type Props = {
   onChange: (c: CategoryFilter) => void;
 };
 
-const INDICATOR_SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
-
 export function CategoryChips({ value, onChange }: Props) {
   const refs = useRef(new Map<CategoryFilter, HTMLButtonElement>());
 
@@ -25,7 +23,7 @@ export function CategoryChips({ value, onChange }: Props) {
       layoutScroll
       role="group"
       aria-label="Categorías de autos"
-      className="no-scrollbar -mx-2 flex gap-2 overflow-x-auto scroll-px-2 px-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
+      className="no-scrollbar -mx-2 flex gap-5 overflow-x-auto scroll-px-2 px-2 sm:-mx-6 sm:scroll-px-6 sm:px-6 lg:mx-0 lg:scroll-px-0 lg:px-0"
     >
       {CATEGORY_FILTERS.map((c) => {
         const active = c === value;
@@ -39,25 +37,19 @@ export function CategoryChips({ value, onChange }: Props) {
             type="button"
             aria-pressed={active}
             onClick={() => select(c)}
-            // 44px hit area around a 36px visual pill.
-            className="press relative flex h-11 shrink-0 items-center rounded-full"
+            // Plain text links: active is bolder + full ink. 44px tall hit area.
+            className="press relative grid h-11 shrink-0 items-center"
           >
-            <span className="relative flex h-9 items-center rounded-full bg-surface px-4">
-              {active && (
-                <motion.span
-                  layoutId="category-indicator"
-                  aria-hidden
-                  className="absolute inset-0 rounded-full bg-ink"
-                  transition={INDICATOR_SPRING}
-                />
-              )}
-              <span
-                className={`relative text-[14px] font-medium tracking-[-0.01em] whitespace-nowrap transition-colors duration-200 ${
-                  active ? "text-white" : "text-ink"
-                }`}
-              >
-                {c}
-              </span>
+            <span
+              className={`col-start-1 row-start-1 text-[15px] tracking-[-0.01em] whitespace-nowrap transition-colors duration-200 ${
+                active ? "font-bold text-ink" : "font-medium text-muted hover:text-ink"
+              }`}
+            >
+              {c}
+            </span>
+            {/* Invisible bold copy reserves the bold width so neighbours don't shift on select. */}
+            <span aria-hidden className="invisible col-start-1 row-start-1 text-[15px] font-bold tracking-[-0.01em] whitespace-nowrap">
+              {c}
             </span>
           </button>
         );

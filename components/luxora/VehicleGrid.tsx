@@ -12,11 +12,13 @@ type Props = {
     actionLabel: string;
     onAction: () => void;
   };
+  /** Phone column count (the layout toggle); tablet/desktop keep their own grid. */
+  columns?: 1 | 2;
 };
 
 const ITEM_SPRING = { type: "spring", stiffness: 400, damping: 32 } as const;
 
-export function VehicleGrid({ cars, emptyState }: Props) {
+export function VehicleGrid({ cars, emptyState, columns = 2 }: Props) {
   if (cars.length === 0) {
     return (
       <motion.div
@@ -42,7 +44,7 @@ export function VehicleGrid({ cars, emptyState }: Props) {
   }
 
   return (
-    <ul className="grid grid-cols-2 gap-x-2 gap-y-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-9 xl:grid-cols-4">
+    <ul className={`grid ${columns === 1 ? "grid-cols-1 gap-y-4" : "grid-cols-2 gap-y-2"} gap-x-2 sm:gap-x-6 sm:gap-y-7 lg:grid-cols-3 lg:gap-x-8 lg:gap-y-9 xl:grid-cols-4`}>
       <AnimatePresence mode="popLayout" initial={false}>
         {cars.map((car, i) => (
           <motion.li
@@ -55,7 +57,7 @@ export function VehicleGrid({ cars, emptyState }: Props) {
             className="min-w-0"
           >
             {/* Only the first row is above the fold on phones: prioritise 2 images (LCP), lazy-load the rest. */}
-            <VehicleCard car={car} eager={i < 2} />
+            <VehicleCard car={car} eager={i < columns} />
           </motion.li>
         ))}
       </AnimatePresence>

@@ -5,7 +5,7 @@ import { HeroBanner } from "./HeroBanner";
 import { FeaturedGrid } from "./FeaturedGrid";
 import { SiteFooter } from "./SiteFooter";
 import { BellRing, Check, ChevronRight, MapPin, Sparkles } from "lucide-react";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { CategoryChips } from "./CategoryChips";
 import {
   CATEGORIES,
@@ -55,6 +55,15 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
   // Sold cars stay in the dashboard but are not listed on the storefront.
   const forSale = useMemo(() => mixByCategory(vehicles.filter(isListed)), [vehicles]);
   const [unread, setUnread] = useState(NOTIFICATIONS.length);
+  // Phone results layout (1 or 2 columns), remembered across visits.
+  const [columns, setColumns] = useState<1 | 2>(2);
+  useEffect(() => {
+    if (localStorage.getItem("luxora:columns") === "1") setColumns(1);
+  }, []);
+  const changeColumns = useCallback((c: 1 | 2) => {
+    setColumns(c);
+    localStorage.setItem("luxora:columns", String(c));
+  }, []);
 
   const closeSheet = useCallback(() => setSheet(null), []);
 
@@ -132,6 +141,8 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                         onQueryChange={setQuery}
                         activeFilters={filterCount}
                         onFilterClick={() => setSheet("filters")}
+                        columns={columns}
+                        onColumnsChange={changeColumns}
                       />
                     </div>
 
@@ -143,13 +154,13 @@ export function LuxoraHome({ initialVehicles }: { initialVehicles?: Vehicle[] } 
                   <section id="catalog" aria-labelledby="results-title" className="mt-1 scroll-mt-2 sm:mt-6 sm:scroll-mt-4 lg:scroll-mt-24">
                     <div className="mb-2 flex items-baseline justify-between sm:mb-4">
                       <h2 id="results-title" className="t-h2">
-                        {category === ALL_CARS ? "Autos cerca tuyo" : `${category} cerca tuyo`}
+                        {category === ALL_CARS ? "Selección exclusiva" : `Selección exclusiva · ${category}`}
                       </h2>
                       <p aria-live="polite" className="text-[13px] font-medium text-muted tabular-nums sm:text-[14px]">
                         {visible.length} {visible.length === 1 ? "auto" : "autos"}
                       </p>
                     </div>
-                    <VehicleGrid cars={shown} emptyState={emptyState} />
+                    <VehicleGrid cars={shown} emptyState={emptyState} columns={columns} />
                     {visible.length > shown.length && (
                       <div className="mt-2 flex justify-center sm:mt-8">
                         <button

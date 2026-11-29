@@ -19,8 +19,14 @@ type Props = {
 /**
  * Phone:   [burger]      Tu próximo auto      [pin][bell]   (title centred on screen, header sticky)
  * Tablet+: Tu próximo auto              [📍 Uruguay ⌄][bell][burger]
+ * Phone with `onHero`: transparent with light text over the hero, white frosted once scrolled.
  * Desktop (lg+): sticky; with `onHero` the band is the hero color and turns translucent + blurred on scroll.
  */
+/** Hero photo sky under the phone top scrim (#6B8FBE at 55% black) — the status-bar tint over the hero. */
+const HERO_TOP_COLOR = "#304056";
+/** Top of the desktop hero band gradient. */
+const HERO_BAND_COLOR = "#6A8DBD";
+
 export function TopHeader({ location, unreadCount, onLocationClick, onNotificationsClick, titleIsH1 = true, onHero = false }: Props) {
   const Title = titleIsH1 ? "h1" : "p";
   const [scrolled, setScrolled] = useState(false);
@@ -40,15 +46,44 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
     : scrolled
       ? "lg:before:bg-white/80 lg:before:backdrop-blur-xl lg:before:backdrop-saturate-150 lg:before:shadow-[0_1px_0_rgba(0,0,0,0.06)]"
       : "lg:before:bg-white";
-  const chip = onHero ? "lg:bg-white/15 lg:text-white lg:ring-1 lg:ring-white/25 lg:ring-inset lg:hover:bg-white/25" : "";
+  const chip = onHero ? "lg:text-white lg:hover:bg-white/15" : "";
+  // Phone: clear over the hero until the page scrolls, then the usual white frosted bar.
+  const phoneClear = onHero && !scrolled;
+  const phoneBar = phoneClear
+    ? // Fades from the hero's top tone to clear: invisible over the photo, but gives browsers that
+      // sample the sticky header (iOS Safari) the right color for the status-bar area.
+      "max-sm:bg-[linear-gradient(to_bottom,#304056,rgba(48,64,86,0))]"
+    : "max-sm:bg-white/90 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150";
+  // Immersive browser chrome: tint the status/tab bar to match what sits under it.
+  // Phone: the hero's scrimmed sky while the header is clear, white once it frosts.
+  // Desktop: the hero band's blue (clear or frosted). Tablet: white header, white chrome.
+  useEffect(() => {
+    if (!onHero) return;
+    const color = window.matchMedia("(min-width: 1024px)").matches
+      ? HERO_BAND_COLOR
+      : window.matchMedia("(max-width: 639px)").matches && phoneClear
+        ? HERO_TOP_COLOR
+        : "#ffffff";
+    let metas = [...document.querySelectorAll<HTMLMetaElement>('meta[name="theme-color"]')];
+    if (metas.length === 0) {
+      const m = document.createElement("meta");
+      m.name = "theme-color";
+      document.head.appendChild(m);
+      metas = [m];
+    }
+    const prev = metas.map((m) => m.content);
+    metas.forEach((m) => (m.content = color));
+    return () => metas.forEach((m, k) => (m.content = prev[k] || "#ffffff"));
+  }, [onHero, phoneClear]);
+  const phoneChip = phoneClear ? "max-sm:text-white max-sm:[filter:drop-shadow(0_1px_4px_rgba(0,0,0,0.3))]" : "";
   return (
-    <header className={`relative flex items-center justify-between gap-3 pt-[max(8px,env(safe-area-inset-top))] max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:-mx-2 max-sm:bg-white/90 max-sm:px-2 max-sm:pb-2 max-sm:backdrop-blur-xl max-sm:backdrop-saturate-150 sm:pt-[max(12px,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:z-30 lg:pb-3 lg:before:absolute lg:before:inset-y-0 lg:before:left-1/2 lg:before:-z-10 lg:before:w-[100cqw] lg:before:-translate-x-1/2 lg:before:transition-[background-color,box-shadow] lg:before:duration-200 lg:before:content-[''] ${band}`}>
+    <header className={`relative flex items-center justify-between gap-3 pt-[max(8px,env(safe-area-inset-top))] max-sm:sticky max-sm:top-0 max-sm:z-30 max-sm:-mx-2 max-sm:px-2 max-sm:pb-2 max-sm:transition-[background-color] max-sm:duration-200 ${phoneBar} sm:pt-[max(12px,env(safe-area-inset-top))] lg:sticky lg:top-0 lg:z-30 lg:pb-3 lg:before:absolute lg:before:inset-y-0 lg:before:left-1/2 lg:before:-z-10 lg:before:w-[100cqw] lg:before:-translate-x-1/2 lg:before:transition-[background-color,box-shadow] lg:before:duration-200 lg:before:content-[''] ${band}`}>
       {/* Phone only: burger on the left */}
       <div className="shrink-0 sm:hidden">
-        <BurgerMenu />
+        <BurgerMenu className={phoneChip} />
       </div>
 
-      <Title className={`truncate font-display text-[18px] leading-[1.15] font-semibold tracking-[-0.03em] whitespace-nowrap text-ink max-sm:pointer-events-none max-sm:absolute max-sm:top-[max(8px,env(safe-area-inset-top))] max-sm:left-1/2 max-sm:flex max-sm:h-11 max-sm:-translate-x-1/2 max-sm:items-center min-[375px]:text-[20px] min-[430px]:text-[22px] sm:min-w-0 sm:text-[30px] xl:text-[34px] ${onHero ? "lg:text-white" : ""}`}>
+      <Title className={`truncate font-display text-[18px] leading-[1.15] font-semibold tracking-[-0.03em] whitespace-nowrap text-ink max-sm:pointer-events-none max-sm:absolute max-sm:top-[max(8px,env(safe-area-inset-top))] max-sm:left-1/2 max-sm:flex max-sm:h-11 max-sm:-translate-x-1/2 max-sm:items-center min-[375px]:text-[20px] min-[430px]:text-[22px] sm:min-w-0 sm:text-[30px] xl:text-[34px] ${onHero ? "lg:text-white" : ""} ${phoneClear ? "max-sm:text-white max-sm:[text-shadow:0_1px_8px_rgba(0,0,0,0.25)]" : ""}`}>
         Tu próximo auto
       </Title>
 
@@ -58,7 +93,7 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
           onClick={onLocationClick}
           aria-haspopup="dialog"
           aria-label={`Ubicación actual: ${location}. Cambiar ubicación`}
-          className={`press grid size-11 place-items-center rounded-full bg-surface-2 text-[14px] font-medium tracking-[-0.01em] text-ink sm:flex sm:w-auto sm:items-center sm:gap-1.5 sm:pr-3.5 sm:pl-3 ${chip}`}
+          className={`press grid size-11 place-items-center rounded-full text-[14px] font-medium tracking-[-0.01em] text-ink sm:flex sm:w-auto sm:items-center sm:gap-1.5 sm:pr-3.5 sm:pl-3 hover:bg-black/5 ${chip} ${phoneChip}`}
         >
           <MapPin size={17} strokeWidth={2.25} aria-hidden className="shrink-0" />
           <span className="hidden max-w-[140px] truncate sm:inline">{location}</span>
@@ -69,11 +104,11 @@ export function TopHeader({ location, unreadCount, onLocationClick, onNotificati
           onClick={onNotificationsClick}
           aria-haspopup="dialog"
           aria-label={unreadCount > 0 ? `Notificaciones, ${unreadCount} sin leer` : "Notificaciones"}
-          className={`press relative grid size-11 shrink-0 place-items-center rounded-full bg-surface-2 text-ink ${chip}`}
+          className={`press relative grid size-11 shrink-0 place-items-center rounded-full text-ink hover:bg-black/5 ${chip} ${phoneChip}`}
         >
           <Bell size={19} strokeWidth={2} aria-hidden />
           {unreadCount > 0 && (
-            <span aria-hidden className="absolute top-[11px] right-[12px] size-2 rounded-full bg-[#FF3B30] ring-2 ring-surface-2" />
+            <span aria-hidden className="absolute top-[11px] right-[12px] size-2 rounded-full bg-[#FF3B30] " />
           )}
         </button>
         {/* Tablet/desktop: burger on the right */}

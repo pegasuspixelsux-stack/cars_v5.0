@@ -13,7 +13,7 @@ type Props = {
 
 /**
  * LUXORA promo banner: live text over a photo.
- * Phone: square, photo fills the card.
+ * Phone: 4:5, edge to edge, rounded bottom corners only; slides up under the transparent header.
  * Tablet: same design widened — the photo sits on the right and its sky
  * continues across the card as a gradient behind the text.
  * Desktop (lg+): full-bleed band whose gradient follows the photo's sky/road tones; left column photo fades into the
@@ -23,7 +23,7 @@ export function HeroBanner({ location, onBrowse, aside }: Props) {
   return (
     <section
       aria-labelledby="hero-banner-title"
-      className="relative mt-0 aspect-square w-full overflow-hidden rounded-[22px] bg-[#4F86C6] text-white sm:mt-6 sm:aspect-[2/1] sm:rounded-[28px] sm:bg-[linear-gradient(180deg,#5F89BC_0%,#3F6799_55%,#253E61_100%)] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:aspect-auto lg:w-[100cqw] lg:max-w-none lg:rounded-none lg:bg-[linear-gradient(180deg,#6A8DBD_0%,#8CA8D1_25%,#AFC6E3_45%,#C9D6E6_60%,#8B97A8_82%,#6F7C8E_100%)]"
+      className="relative mt-0 aspect-square w-full overflow-hidden rounded-[22px] max-sm:-mx-2 max-sm:-mt-[calc(max(8px,env(safe-area-inset-top))+52px)] max-sm:aspect-[4/5] max-sm:w-[calc(100%+16px)] max-sm:rounded-t-none bg-[#4F86C6] text-white sm:mt-6 sm:aspect-[2/1] sm:rounded-[28px] sm:bg-[linear-gradient(180deg,#5F89BC_0%,#3F6799_55%,#253E61_100%)] lg:-mt-[68px] lg:ml-[calc(50%-50cqw)] lg:aspect-auto lg:w-[100cqw] lg:max-w-none lg:rounded-none lg:bg-[linear-gradient(180deg,#6A8DBD_0%,#8CA8D1_25%,#AFC6E3_45%,#C9D6E6_60%,#8B97A8_82%,#6F7C8E_100%)]"
     >
       <div className="absolute inset-0 sm:left-auto sm:w-[58%] sm:[mask-image:linear-gradient(to_right,transparent,#000_40%)] lg:hidden">
         <Image
@@ -39,7 +39,7 @@ export function HeroBanner({ location, onBrowse, aside }: Props) {
       {/* Scrims keep text legible against the sky and the road (phone) */}
       <span
         aria-hidden
-        className="absolute inset-x-0 top-0 h-3/5 bg-gradient-to-b from-black/35 via-black/10 to-transparent sm:hidden"
+        className="absolute inset-x-0 top-0 h-[70%] bg-gradient-to-b from-black/55 via-black/30 to-transparent sm:hidden"
       />
       <span
         aria-hidden
@@ -47,13 +47,13 @@ export function HeroBanner({ location, onBrowse, aside }: Props) {
       />
       <span
         aria-hidden
-        className="absolute inset-0 rounded-[22px] ring-1 ring-black/[0.06] ring-inset sm:rounded-[28px] lg:hidden"
+        className="absolute inset-0 rounded-[22px] ring-1 ring-black/[0.06] ring-inset max-sm:rounded-t-none sm:rounded-[28px] lg:hidden"
       />
 
       {/* lg: the band slides up under the transparent sticky header (68px), so the top padding adds it back */}
       {/* lg: two columns aligned to the page container (max 1440px, 32px gutters) */}
       <div className="relative h-full lg:mx-auto lg:grid lg:max-w-[1440px] lg:grid-cols-2 lg:gap-6 lg:px-8 lg:pt-[108px] lg:pb-10">
-        <div className="flex h-full flex-col p-5 sm:max-w-[56%] sm:justify-center sm:p-8 lg:relative lg:min-h-[480px] lg:max-w-none lg:justify-start lg:p-10">
+        <div className="flex h-full flex-col p-5 max-sm:pt-[calc(max(8px,env(safe-area-inset-top))+52px+16px)] sm:max-w-[56%] sm:justify-center sm:p-8 lg:relative lg:min-h-[480px] lg:max-w-none lg:justify-start lg:p-10">
           {/* Desktop: the photo fills the column and fades out only near its edges (two intersected linear masks), so the car stays fully visible */}
           <div aria-hidden className="absolute inset-0 hidden [mask-image:linear-gradient(to_right,transparent,#000_12%,#000_88%,transparent),linear-gradient(to_bottom,transparent,#000_28%,#000_90%,transparent)] [mask-composite:intersect] lg:block">
             <Image
